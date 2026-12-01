@@ -18,3 +18,13 @@ $env.PATH = ($env.PATH | split row (char esep) | prepend ($env.HOME | path join 
 
 let mise_path = $nu.default-config-dir | path join mise.nu
 ^mise activate nu | save $mise_path --force
+
+# OpenCode Go credentials for fx (custom connection in ~/.fx/settings.json).
+# The key lives outside the tracked dotfiles; mise doesn't commit ~/.secrets.
+let oc_secrets = ($env.HOME | path join ".secrets" "opencode.nuon")
+if ($oc_secrets | path exists) { load-env (open $oc_secrets) }
+if "FX_OPENCODE_KEY" in $env {
+  $env.OPENCODE_API_KEY = $env.FX_OPENCODE_KEY
+}
+# OpenCode Go requires an x-opencode-session header; one stable id per shell.
+if "OPENCODE_GO_SESSION" not-in $env { $env.OPENCODE_GO_SESSION = "ses_" + (random chars --length 24) }

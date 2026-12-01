@@ -3,6 +3,7 @@ bun = "latest"
 "github:voidzero-dev/vite-plus" = "latest"
 node = "latest"
 opencode = "latest"
+pi = "latest"
 pnpm = "latest"
 taplo = "latest"
 uv = "latest"
@@ -15,6 +16,7 @@ zls = "latest"
 "~/.config/gitui" = { mode = "track" }
 "~/.config/helix" = { mode = "track" }
 "~/.config/mango" = { mode = "track" }
+"~/.config/mangobar" = {}
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }
