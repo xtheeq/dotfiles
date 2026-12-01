@@ -1,0 +1,35 @@
+{
+    "height": 24,
+    "modules-left": ["workspaces"],
+    "modules-center": ["clock#time"],
+    "modules-right": ["tray", "cpu", "custom/ram", "battery", "network"],
+
+    "workspaces": {
+        "on-click": "activate",
+        "on-click-right": "toggle"
+    },
+    "tray": {
+        "icon-size": 16,
+        "spacing": 6
+    },
+    "cpu": {
+        "format": " {usage}%"
+    },
+    "custom/ram": {
+        "exec": "awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{printf \"%.1f GiB\", (t-a)/1048576}' /proc/meminfo",
+        "interval": 2,
+        "format": "󰍛 {}"
+    },
+    "battery": {
+        "format": "{icon} {percent}%"
+    },
+    "network": {
+        "format": "{icon}",
+        "icon-wifi": "󰖩",
+        "icon-ethernet": "󰈀",
+        "icon-disconnected": "󰖪"
+    },
+    "clock#time": {
+        "format": "{:L%I:%M}"
+    }
+}

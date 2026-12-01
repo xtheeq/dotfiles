@@ -16,7 +16,7 @@ zls = "latest"
 "~/.config/gitui" = { mode = "track" }
 "~/.config/helix" = { mode = "track" }
 "~/.config/mango" = { mode = "track" }
-"~/.config/mangobar" = {}
+"~/.config/mangobar" = { mode = "track" }
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }

@@ -1,0 +1,38 @@
+* {
+    font-family: "Symbols Nerd Font";
+    font-size: 14px;
+    font-weight: Medium;
+    color: #c0caf5;
+    background-color: #24283b80;
+    padding: 0 6px;
+    margin: 0 3px;
+    border-radius: 4px;
+}
+
+#bar {
+    background: none;
+    margin: 4px 12px;
+}
+
+#tags {
+    padding: 0 8px;
+}
+
+#tags.active {
+    background-color: #7aa2f7;
+    color: #16161e;
+}
+
+#tags.occupied {
+    background-color: #bb9af7;
+    color: #16161e;
+}
+
+#tags.urgent {
+    background-color: #f7768e;
+    color: #16161e;
+}
+
+#network.disconnected {
+    color: #f7768e;
+}

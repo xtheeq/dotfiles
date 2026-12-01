@@ -38,6 +38,12 @@
       "variants": []
     },
     {
+      "path": "home/.config/mangobar",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
       "path": "home/.config/nushell",
       "autosave": true,
       "encrypt": false,
