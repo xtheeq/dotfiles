@@ -491,7 +491,7 @@ web_client {
 // mode_hints_when_bars_hidden false
 theme "catppuccin-mocha"
 terminal {
-    font "OpenMono"
+    font "JetBrains Mono"
     padding_top 12
     padding_right 12
     padding_bottom 6
