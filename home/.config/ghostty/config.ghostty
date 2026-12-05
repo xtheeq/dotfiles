@@ -1,32 +1,21 @@
 font-family = JetBrains Mono
 font-size = 12
 theme = noctalia
-# --- Tabs (Leader: Ctrl+A) ---
-keybind = ctrl+a>c=new_tab
-keybind = ctrl+a>x=close_tab
-keybind = ctrl+a>n=next_tab
-keybind = ctrl+a>p=previous_tab
 
-# Quick tab switching with Alt+H / Alt+L (if your WM uses Super instead of Alt)
+# --- Tabs (Single press, no leader key) ---
+keybind = alt+t=new_tab
+keybind = alt+w=close_tab:this
 keybind = alt+h=previous_tab
 keybind = alt+l=next_tab
 
-# --- Splits / Panes (Leader: Ctrl+A) ---
-keybind = ctrl+a>\=new_split:right
-keybind = ctrl+a>-=new_split:down
-keybind = ctrl+a>z=toggle_split_zoom
+# --- Splits (Vim-style navigation) ---
+keybind = alt+\=new_split:right
+keybind = alt+-=new_split:down
+keybind = alt+z=toggle_split_zoom
 
-# Move focus between splits using Vim keys
-keybind = ctrl+a>h=goto_split:left
-keybind = ctrl+a>j=goto_split:down
-keybind = ctrl+a>k=goto_split:up
-keybind = ctrl+a>l=goto_split:right
-
-# Create a new tab using Ctrl+Tab followed by N or J
-# keybind = ctrl+tab>n=new_tab
-# keybind = ctrl+tab>j=new_tab
-
-# Switch between tabs using Alt+H (previous) and Alt+L (next)
-# keybind = alt+h=previous_tab
-# keybind = alt+l=next_tab
+# Move focus between splits using Ctrl + Alt + HJKL
+keybind = ctrl+alt+h=goto_split:left
+keybind = ctrl+alt+j=goto_split:down
+keybind = ctrl+alt+k=goto_split:up
+keybind = ctrl+alt+l=goto_split:right
 
