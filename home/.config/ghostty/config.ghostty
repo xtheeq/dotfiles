@@ -4,6 +4,7 @@ theme = noctalia
 
 gtk-tabs-location = bottom
 gtk-wide-tabs = false
+gtk-toolbar-style = flat
 
 # --- Tabs (Single press, no leader key) ---
 keybind = alt+t=new_tab
