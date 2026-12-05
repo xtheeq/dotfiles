@@ -1,3 +1,11 @@
 font-family = JetBrains Mono
 font-size = 12
 theme = noctalia
+# Create a new tab using Ctrl+Tab followed by N or J
+keybind = ctrl+tab>n=new_tab
+keybind = ctrl+tab>j=new_tab
+
+# Switch between tabs using Alt+H (previous) and Alt+L (next)
+keybind = alt+h=previous_tab
+keybind = alt+l=next_tab
+
