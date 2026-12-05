@@ -14,3 +14,5 @@ render = true
 character = "▏"
 skip-levels = 1
 
+[keys.normal."space"]
+m = [':insert-output leaf "$(echo %{buffer_name} | sed "s|^~|$HOME|")" >/dev/tty', ":redraw"]
