@@ -2,6 +2,7 @@
 bun = "latest"
 "github:voidzero-dev/vite-plus" = "latest"
 node = "latest"
+opencode = "latest"
 pi = "latest"
 pnpm = "latest"
 rg = "latest"
