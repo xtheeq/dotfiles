@@ -11,6 +11,9 @@ files = [
 [include.optional]
 files = ["noctalia.toml"]
 
+[appearance.title_bar]
+mode = "on" # Follow client decoration preferences.
+
 [general]
 autostart = ["noctalia"]
 show_cheatsheet = false
