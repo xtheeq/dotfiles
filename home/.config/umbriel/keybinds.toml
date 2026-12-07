@@ -2,7 +2,7 @@
 
 "Mod+Escape" = "session-quit"
 
-"Mod+Return" = { action = "spawn footclient", repeat = false }
+"Mod+Return" = { action = "spawn zellij terminal", repeat = false }
 "Mod+e" = { action = "spawn ghostty --class=org.ghostty.elio -e /home/atheeq/.cargo/bin/elio", repeat = false }
 "Mod+D" = { action = "spawn hex dictation toggle", repeat = false }
 
