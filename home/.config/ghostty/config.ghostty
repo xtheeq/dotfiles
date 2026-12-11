@@ -7,8 +7,8 @@ keybind = alt+w=close_tab:this
 keybind = alt+h=previous_tab
 keybind = alt+l=next_tab
 
-keybind = alt+\=new_split:right
-keybind = alt+-=new_split:down
+keybind = alt+v=new_split:right
+keybind = alt+s=new_split:down
 keybind = alt+z=toggle_split_zoom
 
 keybind = ctrl+alt+h=goto_split:left
