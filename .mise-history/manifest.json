@@ -77,7 +77,7 @@
     "home/.config/elio": 511,
     "home/.config/elio/config.toml": 511,
     "home/.config/elio/theme.toml": 511,
-    "home/.config/ghostty/config.ghostty": 511,
+    "home/.config/ghostty/config": 511,
     "home/.config/ghostty/themes": 511,
     "home/.config/ghostty/themes/noctalia": 511,
     "home/.config/gitui": 511,
