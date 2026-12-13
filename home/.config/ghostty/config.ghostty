@@ -14,7 +14,7 @@ keybind = alt+z=toggle_split_zoom
 
 # tabs: bottom bar, tmux/zellij-ish look
 gtk-tabs-location = bottom
-gtk-wide-tabs = false
+gtk-wide-tabs = true
 gtk-toolbar-style = flat
 window-theme = ghostty
 gtk-custom-css = /home/atheeq/.config/ghostty/tab-style.css
