@@ -41,7 +41,7 @@ tabbar tab {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: color-mix(in srgb, var(--headerbar-fg-color) 50%, transparent);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 42%, transparent);
 }
 
 tabbar tabbox > separator {
@@ -55,11 +55,15 @@ tabbar tab:active {
   color: color-mix(in srgb, var(--headerbar-fg-color) 75%, transparent);
 }
 
-/* Current tab: barely-there lift, full-strength text. Nothing loud. */
+/* Current tab: a clear but quiet block, bold text. No accent fill. */
 tabbar tab:selected {
-  background-color: color-mix(in srgb, var(--headerbar-fg-color) 9%, transparent);
+  background-color: color-mix(in srgb, var(--headerbar-fg-color) 16%, transparent);
   color: var(--headerbar-fg-color);
   box-shadow: none;
+}
+
+tabbar tab:selected label.tab-title {
+  font-weight: bold;
 }
 
 /* Optional: a 2px accent underline if you want a hint of colour
