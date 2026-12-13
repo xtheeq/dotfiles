@@ -7,3 +7,5 @@ tabbar tab:selected {
   background-color: #414868;
   color: #c0caf5;
 }
+
+window { background-color: rgba(26, 27, 38, 0.8); }
