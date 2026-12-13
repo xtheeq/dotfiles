@@ -10,3 +10,7 @@ tabbar tab:selected {
   background-color: #414868;
   color: #c0caf5;
 }
+
+/* DEBUG */
+tabbar tabbox > tabboxchild { background-color: rgba(255,0,0,0.6); border-radius: 0; }
+tabbar tab { background-color: rgba(0,255,0,0.35); }
