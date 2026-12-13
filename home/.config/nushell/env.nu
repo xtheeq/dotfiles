@@ -1,8 +1,6 @@
 $env.EDITOR = "hx"
-$env.JAVA_HOME = "/usr/lib/jvm/java-latest-openjdk"
 $env.ANDROID_HOME = ($env.HOME | path join "Android" "Sdk")
 $env.PATH = ($env.PATH | split row (char esep) | prepend [
-  ($env.JAVA_HOME | path join "bin")
   ($env.ANDROID_HOME | path join "emulator")
   ($env.ANDROID_HOME | path join "platform-tools")
   ($env.ANDROID_HOME | path join "cmdline-tools" "latest" "bin")
