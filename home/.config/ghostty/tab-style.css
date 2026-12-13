@@ -1,102 +1,102 @@
 /*
- * tmux / zellij-ish tab bar for Ghostty (GTK, libadwaita tabs)
+ * tmux / zellij-ish tab bar for Ghostty (GTK / libadwaita)
  *
  * Pairs with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
- *             gtk-toolbar-style = flat, window-theme = ghostty
+ *             gtk-toolbar-style = flat
  *
- * libadwaita node tree:
- *   tabbar > revealer > .box > scrolledwindow > tabbox > tabboxchild > tab
- *                                                            > separator
- *   tab > image, label.tab-title, button.tab-close-button
+ * Colour policy: no hardcoded hex, no reverse video. Everything is derived
+ * from libadwaita's semantic tokens, so it follows the desktop accent colour
+ * (gsettings org.gnome.desktop.interface accent-color), light/dark scheme and
+ * high-contrast mode. Ghostty maps --headerbar-*/--view-* onto the terminal
+ * palette (window-theme = ghostty), and leaves the --accent-* tokens alone.
  *
- * --ghostty-fg / --ghostty-bg only exist when window-theme = ghostty.
- * Live-tweak:  env GTK_DEBUG=interactive ghostty
+ * Node tree: tabbar > revealer > .box > scrolledwindow > tabbox > tabboxchild > tab
+ *                                                              > separator
  */
 
-/* The strip's background (default: headerbar colour + drop shadow) */
+/* Strip: geometry only, background already resolves to the terminal bg */
 tabbar .box {
-  background-color: var(--ghostty-bg);
-  box-shadow: inset 0 1px alpha(var(--ghostty-fg), 0.10);
   padding: 0;
   margin: 0;
+  box-shadow: none;
 }
 
-tabbar .box:backdrop {
-  background-color: var(--ghostty-bg);
-}
-
-/* The row of tabs: default is 34px tall with 6px padding */
 tabbar tabbox {
   padding: 0;
   margin: 0;
   min-height: 20px;
 }
 
-/* Each tab's rounded container -> square, like a tmux status segment */
+/* Square segments instead of libadwaita's 9px pills */
 tabbar tabbox > tabboxchild {
   border-radius: 0;
 }
 
-/* Inactive tab: plain label, only a thin rule between tabs */
+/* Inactive tab: dim headerbar foreground, no fill */
 tabbar tab {
   margin: 0;
   padding: 0 10px;
   min-height: 20px;
-  border-radius: 0;
   border: none;
-  background-color: transparent;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
-  color: alpha(var(--ghostty-fg), 0.55);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 55%, transparent);
 }
 
 tabbar tabbox > separator {
   margin: 3px 0;
-  background-color: alpha(var(--ghostty-fg), 0.12);
+  background-color: color-mix(in srgb, var(--headerbar-fg-color) 15%, transparent);
 }
 
 tabbar tab:hover,
 tabbar tab:active {
-  background-color: alpha(var(--ghostty-fg), 0.07);
-  color: alpha(var(--ghostty-fg), 0.85);
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
+  color: var(--headerbar-fg-color);
 }
 
-/* Current tab: reverse video, the way tmux highlights the active window */
+/* Current tab: the system accent, with the contrast-safe accent foreground */
 tabbar tab:selected {
-  background-color: var(--ghostty-fg);
-  color: var(--ghostty-bg);
+  background-color: var(--accent-bg-color);
+  color: var(--accent-fg-color);
   box-shadow: none;
 }
+
+/* Quieter alternative: tinted block instead of a solid accent fill
+tabbar tab:selected {
+  background-color: color-mix(in srgb, var(--accent-bg-color) 22%, var(--headerbar-bg-color));
+  color: var(--headerbar-fg-color);
+}
+*/
 
 tabbar tab label.tab-title {
   font-size: 12px;
   padding: 0;
 }
 
-/* Close / indicator buttons */
+/* Close / indicator buttons inherit the tab's accent foreground */
 tabbar tab button.flat {
   min-height: 14px;
   min-width: 14px;
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
-  color: alpha(var(--ghostty-fg), 0.45);
+  color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
 tabbar tab:selected button.flat {
-  color: alpha(var(--ghostty-bg), 0.65);
+  color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent);
 }
 
-/* The "+" button at the end of the strip */
 tabbar .end-action button {
   min-height: 16px;
   min-width: 16px;
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
-  color: alpha(var(--ghostty-fg), 0.5);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 50%, transparent);
 }
 
-/* Titlebar strip above the terminal: keep it from being chunky */
 headerbar {
   min-height: 28px;
   padding: 0 6px;
