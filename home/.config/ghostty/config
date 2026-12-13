@@ -2,32 +2,9 @@ command = nu
 font-family = JetBrains Mono
 font-size = 12
 theme = noctalia
-
-keybind = alt+t=new_tab
-keybind = alt+w=close_tab:this
-keybind = alt+h=previous_tab
-keybind = alt+l=next_tab
-
-keybind = alt+v=new_split:right
-keybind = alt+s=new_split:down
-keybind = alt+z=toggle_split_zoom
-keybind = ctrl+alt+w=close_surface
-
-gtk-tabs-location = bottom
-gtk-wide-tabs = false
-gtk-toolbar-style = flat
-window-theme = ghostty
-gtk-custom-css = tab-style.css
-
-keybind = ctrl+alt+h=goto_split:left
-keybind = ctrl+alt+j=goto_split:down
-keybind = ctrl+alt+k=goto_split:up
-keybind = ctrl+alt+l=goto_split:right
-
 window-padding-x = 10
 window-padding-y = 8
 window-padding-balance = true
 background-opacity = 0.9
 background-blur = true
-
 confirm-close-surface = false
