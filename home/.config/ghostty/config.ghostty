@@ -16,7 +16,7 @@ gtk-tabs-location = bottom
 gtk-wide-tabs = false
 gtk-toolbar-style = flat
 window-theme = ghostty
-gtk-custom-css = /home/atheeq/.config/ghostty/tab-style.css
+gtk-custom-css = tab-style.css
 
 keybind = ctrl+alt+h=goto_split:left
 keybind = ctrl+alt+j=goto_split:down
