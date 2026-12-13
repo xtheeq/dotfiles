@@ -4,6 +4,7 @@ $env.ANDROID_HOME = ($env.HOME | path join "Android" "Sdk")
 $env.PATH = ($env.PATH | split row (char esep) | prepend [
   ($env.ANDROID_HOME | path join "emulator")
   ($env.ANDROID_HOME | path join "platform-tools")
+  ($env.ANDROID_HOME | path join "cmdline-tools" "latest" "bin")
 ])
 
 zoxide init --cmd cd nushell | save -f ~/.zoxide.nu
