@@ -2,6 +2,7 @@
 android-cli = "latest"
 bun = "latest"
 "github:voidzero-dev/vite-plus" = "latest"
+java = "17"
 node = "latest"
 pi = "latest"
 pnpm = "latest"
