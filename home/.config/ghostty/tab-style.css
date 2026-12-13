@@ -1,9 +1,0 @@
-tabbar .box { padding: 0; box-shadow: none; }
-tabbar tabbox { padding: 0; min-height: 20px; }
-tabbar tabbox > tabboxchild { border-radius: 0; }
-tabbar tab { padding: 0 10px; min-height: 20px; border-radius: 0; }
-
-tabbar tab:selected {
-  background-color: #414868;
-  color: #c0caf5;
-}
