@@ -12,7 +12,6 @@ keybind = alt+v=new_split:right
 keybind = alt+s=new_split:down
 keybind = alt+z=toggle_split_zoom
 
-# tabs: bottom bar, tmux/zellij-ish look
 gtk-tabs-location = bottom
 gtk-wide-tabs = false
 gtk-toolbar-style = flat
