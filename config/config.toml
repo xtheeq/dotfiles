@@ -1,5 +1,6 @@
 [tools]
 android-cli = "latest"
+android-sdk = "latest"
 bun = "latest"
 "github:voidzero-dev/vite-plus" = "latest"
 node = "latest"
