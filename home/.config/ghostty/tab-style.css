@@ -2,16 +2,16 @@
  * tmux / zellij-ish tab bar for Ghostty (GTK / libadwaita)
  *
  * Pairs with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
- *             gtk-toolbar-style = flat
+ *             gtk-toolbar-style = flat, window-theme = ghostty
  *
- * Colour policy: no hardcoded hex, no reverse video. Everything is derived
- * from libadwaita's semantic tokens, so it follows the desktop accent colour
- * (gsettings org.gnome.desktop.interface accent-color), light/dark scheme and
- * high-contrast mode. Ghostty maps --headerbar-*/--view-* onto the terminal
- * palette (window-theme = ghostty), and leaves the --accent-* tokens alone.
+ * Colours: no hardcoded hex and no reverse video. Everything is derived from
+ * libadwaita semantic tokens, which Ghostty maps onto the terminal palette
+ * (headerbar/view) and which follow the desktop accent and light/dark scheme.
  *
- * Node tree: tabbar > revealer > .box > scrolledwindow > tabbox > tabboxchild > tab
- *                                                              > separator
+ * Node tree:
+ *   tabbar > revealer > .box > scrolledwindow
+ *          > tabbox > tabboxchild > tab
+ *                  > separator
  */
 
 /* Strip: geometry only, background already resolves to the terminal bg */
@@ -32,7 +32,7 @@ tabbar tabbox > tabboxchild {
   border-radius: 0;
 }
 
-/* Inactive tab: dim headerbar foreground, no fill */
+/* Inactive tab: dim foreground, no fill */
 tabbar tab {
   margin: 0;
   padding: 0 10px;
@@ -41,31 +41,30 @@ tabbar tab {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: color-mix(in srgb, var(--headerbar-fg-color) 55%, transparent);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 50%, transparent);
 }
 
 tabbar tabbox > separator {
   margin: 3px 0;
-  background-color: color-mix(in srgb, var(--headerbar-fg-color) 15%, transparent);
+  background-color: color-mix(in srgb, var(--headerbar-fg-color) 12%, transparent);
 }
 
 tabbar tab:hover,
 tabbar tab:active {
-  background-color: color-mix(in srgb, currentColor 8%, transparent);
-  color: var(--headerbar-fg-color);
+  background-color: color-mix(in srgb, var(--headerbar-fg-color) 5%, transparent);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 75%, transparent);
 }
 
-/* Current tab: the system accent, with the contrast-safe accent foreground */
+/* Current tab: barely-there lift, full-strength text. Nothing loud. */
 tabbar tab:selected {
-  background-color: var(--accent-bg-color);
-  color: var(--accent-fg-color);
+  background-color: color-mix(in srgb, var(--headerbar-fg-color) 9%, transparent);
+  color: var(--headerbar-fg-color);
   box-shadow: none;
 }
 
-/* Quieter alternative: tinted block instead of a solid accent fill
+/* Optional: a 2px accent underline if you want a hint of colour
 tabbar tab:selected {
-  background-color: color-mix(in srgb, var(--accent-bg-color) 22%, var(--headerbar-bg-color));
-  color: var(--headerbar-fg-color);
+  box-shadow: inset 0 -2px var(--accent-color);
 }
 */
 
@@ -74,7 +73,7 @@ tabbar tab label.tab-title {
   padding: 0;
 }
 
-/* Close / indicator buttons inherit the tab's accent foreground */
+/* Close / indicator buttons */
 tabbar tab button.flat {
   min-height: 14px;
   min-width: 14px;
@@ -84,17 +83,13 @@ tabbar tab button.flat {
   color: color-mix(in srgb, currentColor 55%, transparent);
 }
 
-tabbar tab:selected button.flat {
-  color: color-mix(in srgb, var(--accent-fg-color) 70%, transparent);
-}
-
 tabbar .end-action button {
   min-height: 16px;
   min-width: 16px;
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
-  color: color-mix(in srgb, var(--headerbar-fg-color) 50%, transparent);
+  color: color-mix(in srgb, var(--headerbar-fg-color) 45%, transparent);
 }
 
 headerbar {
