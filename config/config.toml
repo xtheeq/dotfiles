@@ -14,6 +14,7 @@ zls = "latest"
 
 [dotfiles]
 "~/.config/elio" = { mode = "track" }
+"~/.config/foot" = { mode = "track" }
 "~/.config/ghostty" = { mode = "track" }
 "~/.config/gitui" = { mode = "track" }
 "~/.config/helix" = { mode = "track" }
@@ -22,6 +23,7 @@ zls = "latest"
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }
+"~/.config/tmux" = { mode = "track" }
 "~/.config/umbriel" = { mode = "track" }
 "~/.config/zellij" = { mode = "track" }
 
