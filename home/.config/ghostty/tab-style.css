@@ -1,12 +1,17 @@
 /*
- * tmux / zellij-ish tab bar for Ghostty (GTK / libadwaita)
+ * Bottom tab strip for Ghostty (GTK / libadwaita), tmux / zellij flavoured.
  *
- * Pairs with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
- *             gtk-toolbar-style = flat, window-theme = ghostty
+ * Colours are NOT set here: tab-theme.css provides them, generated straight
+ * from the active Ghostty theme by gen-tab-theme.sh (GTK CSS can't read the
+ * terminal palette). Fallbacks keep things sane if that file is missing.
  *
- * Colours: no hardcoded hex and no reverse video. Everything is derived from
- * libadwaita semantic tokens, which Ghostty maps onto the terminal palette
- * (headerbar/view) and which follow the desktop accent and light/dark scheme.
+ * Config:
+ *   gtk-tabs-location = bottom
+ *   gtk-wide-tabs     = false
+ *   gtk-toolbar-style = flat
+ *   window-theme      = ghostty
+ *   gtk-custom-css    = ~/.config/ghostty/tab-theme.css
+ *   gtk-custom-css    = ~/.config/ghostty/tab-style.css
  *
  * Node tree:
  *   tabbar > revealer > .box > scrolledwindow
@@ -14,7 +19,7 @@
  *                  > separator
  */
 
-/* Strip: geometry only, background already resolves to the terminal bg */
+/* Strip: geometry only */
 tabbar .box {
   padding: 0;
   margin: 0;
@@ -32,7 +37,7 @@ tabbar tabbox > tabboxchild {
   border-radius: 0;
 }
 
-/* Inactive tab: dim foreground, no fill */
+/* Inactive tab: theme's muted foreground, no fill */
 tabbar tab {
   margin: 0;
   padding: 0 10px;
@@ -41,24 +46,25 @@ tabbar tab {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: color-mix(in srgb, var(--headerbar-fg-color) 42%, transparent);
+  color: var(--gt-tab-dim, var(--headerbar-fg-color));
 }
 
+/* Hairline between segments */
 tabbar tabbox > separator {
   margin: 3px 0;
-  background-color: color-mix(in srgb, var(--headerbar-fg-color) 12%, transparent);
+  background-color: var(--gt-tab-block, var(--headerbar-shade-color));
 }
 
 tabbar tab:hover,
 tabbar tab:active {
-  background-color: color-mix(in srgb, var(--headerbar-fg-color) 5%, transparent);
-  color: color-mix(in srgb, var(--headerbar-fg-color) 75%, transparent);
+  background-color: color-mix(in srgb, var(--gt-tab-block, var(--headerbar-fg-color)) 50%, transparent);
+  color: var(--gt-tab-fg, var(--headerbar-fg-color));
 }
 
-/* Current tab: a clear but quiet block, bold text. No accent fill. */
+/* Current tab: the theme's "bright black" block, like a tmux status cell */
 tabbar tab:selected {
-  background-color: color-mix(in srgb, var(--headerbar-fg-color) 16%, transparent);
-  color: var(--headerbar-fg-color);
+  background-color: var(--gt-tab-block, var(--headerbar-fg-color));
+  color: var(--gt-tab-fg, var(--headerbar-fg-color));
   box-shadow: none;
 }
 
@@ -66,9 +72,9 @@ tabbar tab:selected label.tab-title {
   font-weight: bold;
 }
 
-/* Optional: a 2px accent underline if you want a hint of colour
+/* Optional: thin accent rule under the current tab for a zellij hint
 tabbar tab:selected {
-  box-shadow: inset 0 -2px var(--accent-color);
+  box-shadow: inset 0 -2px var(--gt-tab-accent);
 }
 */
 
@@ -84,7 +90,7 @@ tabbar tab button.flat {
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
-  color: color-mix(in srgb, currentColor 55%, transparent);
+  color: color-mix(in srgb, currentColor 60%, transparent);
 }
 
 tabbar .end-action button {
@@ -93,7 +99,7 @@ tabbar .end-action button {
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
-  color: color-mix(in srgb, var(--headerbar-fg-color) 45%, transparent);
+  color: var(--gt-tab-dim, var(--headerbar-fg-color));
 }
 
 headerbar {
