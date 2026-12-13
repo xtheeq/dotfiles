@@ -1,0 +1,77 @@
+/*
+ * tmux / zellij-ish tab bar for Ghostty (GTK)
+ * Pair with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
+ *            gtk-toolbar-style = flat, window-theme = ghostty
+ *
+ * --ghostty-fg / --ghostty-bg are only exposed when window-theme = ghostty.
+ * Tweak: env GTK_DEBUG=interactive ghostty
+ */
+
+/* Titlebar strip: keep it thin and flat */
+headerbar {
+  min-height: 26px;
+  padding: 0 6px;
+  margin: 0;
+}
+
+/* The bar itself */
+tabbar {
+  background-color: var(--ghostty-bg);
+  border-top: 1px solid alpha(var(--ghostty-fg), 0.12);
+  padding: 0;
+  margin: 0;
+}
+
+tabbar tabbox {
+  margin: 0;
+  padding: 0;
+  min-height: 24px;
+  background-color: transparent;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Inactive tab: plain label on the bar, separated by a vertical rule */
+tabbar tabbox tab {
+  margin: 0;
+  padding: 0 10px;
+  min-height: 24px;
+  border: none;
+  border-radius: 0;
+  border-right: 1px solid alpha(var(--ghostty-fg), 0.12);
+  background-color: transparent;
+  color: alpha(var(--ghostty-fg), 0.55);
+}
+
+tabbar tabbox tab:hover {
+  background-color: alpha(var(--ghostty-fg), 0.06);
+  color: alpha(var(--ghostty-fg), 0.85);
+}
+
+/* Current tab: reverse video, like tmux's active window */
+tabbar tabbox tab:selected {
+  background-color: var(--ghostty-fg);
+  color: var(--ghostty-bg);
+}
+
+/* Text + close button */
+tabbar tabbox tab label {
+  font-size: 12px;
+  padding: 0;
+}
+
+tabbar tabbox tab:selected button image {
+  color: var(--ghostty-bg);
+}
+
+tabbar tabbox button {
+  min-height: 16px;
+  min-width: 16px;
+  padding: 0;
+  margin: 0 2px;
+  border-radius: 0;
+}
+
+/* "+" button at the end of the bar */
+tabbar tabbox button.flat {
+  color: alpha(var(--ghostty-fg), 0.5);
+}
