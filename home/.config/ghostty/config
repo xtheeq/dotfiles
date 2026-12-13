@@ -1,4 +1,4 @@
-command = tmux
+command = tmux new-session -A -s main
 font-family = JetBrains Mono
 font-size = 12
 theme = noctalia
