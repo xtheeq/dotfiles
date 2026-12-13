@@ -11,7 +11,7 @@ keybind = alt+l=next_tab
 keybind = alt+v=new_split:right
 keybind = alt+s=new_split:down
 keybind = alt+z=toggle_split_zoom
-keybind = ctrl+alt+w=close_pane:this
+keybind = ctrl+alt+w=close_surface
 
 gtk-tabs-location = bottom
 gtk-wide-tabs = false
@@ -29,3 +29,5 @@ window-padding-y = 8
 window-padding-balance = true
 background-opacity = 0.9
 background-blur = true
+
+confirm-close-surface = false
