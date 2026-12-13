@@ -14,7 +14,6 @@ zls = "latest"
 
 [dotfiles]
 "~/.config/elio" = { mode = "track" }
-"~/.config/foot" = { mode = "track" }
 "~/.config/ghostty" = { mode = "track" }
 "~/.config/gitui" = { mode = "track" }
 "~/.config/helix" = { mode = "track" }
