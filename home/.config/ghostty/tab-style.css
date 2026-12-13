@@ -1,77 +1,104 @@
 /*
- * tmux / zellij-ish tab bar for Ghostty (GTK)
- * Pair with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
- *            gtk-toolbar-style = flat, window-theme = ghostty
+ * tmux / zellij-ish tab bar for Ghostty (GTK, libadwaita tabs)
  *
- * --ghostty-fg / --ghostty-bg are only exposed when window-theme = ghostty.
- * Tweak: env GTK_DEBUG=interactive ghostty
+ * Pairs with: gtk-tabs-location = bottom, gtk-wide-tabs = false,
+ *             gtk-toolbar-style = flat, window-theme = ghostty
+ *
+ * libadwaita node tree:
+ *   tabbar > revealer > .box > scrolledwindow > tabbox > tabboxchild > tab
+ *                                                            > separator
+ *   tab > image, label.tab-title, button.tab-close-button
+ *
+ * --ghostty-fg / --ghostty-bg only exist when window-theme = ghostty.
+ * Live-tweak:  env GTK_DEBUG=interactive ghostty
  */
 
-/* Titlebar strip: keep it thin and flat */
-headerbar {
-  min-height: 26px;
-  padding: 0 6px;
-  margin: 0;
-}
-
-/* The bar itself */
-tabbar {
+/* The strip's background (default: headerbar colour + drop shadow) */
+tabbar .box {
   background-color: var(--ghostty-bg);
-  border-top: 1px solid alpha(var(--ghostty-fg), 0.12);
+  box-shadow: inset 0 1px alpha(var(--ghostty-fg), 0.10);
   padding: 0;
   margin: 0;
 }
 
+tabbar .box:backdrop {
+  background-color: var(--ghostty-bg);
+}
+
+/* The row of tabs: default is 34px tall with 6px padding */
 tabbar tabbox {
-  margin: 0;
   padding: 0;
-  min-height: 24px;
-  background-color: transparent;
-  font-family: "JetBrains Mono", monospace;
+  margin: 0;
+  min-height: 20px;
 }
 
-/* Inactive tab: plain label on the bar, separated by a vertical rule */
-tabbar tabbox tab {
+/* Each tab's rounded container -> square, like a tmux status segment */
+tabbar tabbox > tabboxchild {
+  border-radius: 0;
+}
+
+/* Inactive tab: plain label, only a thin rule between tabs */
+tabbar tab {
   margin: 0;
   padding: 0 10px;
-  min-height: 24px;
-  border: none;
+  min-height: 20px;
   border-radius: 0;
-  border-right: 1px solid alpha(var(--ghostty-fg), 0.12);
+  border: none;
   background-color: transparent;
+  box-shadow: none;
   color: alpha(var(--ghostty-fg), 0.55);
 }
 
-tabbar tabbox tab:hover {
-  background-color: alpha(var(--ghostty-fg), 0.06);
+tabbar tabbox > separator {
+  margin: 3px 0;
+  background-color: alpha(var(--ghostty-fg), 0.12);
+}
+
+tabbar tab:hover,
+tabbar tab:active {
+  background-color: alpha(var(--ghostty-fg), 0.07);
   color: alpha(var(--ghostty-fg), 0.85);
 }
 
-/* Current tab: reverse video, like tmux's active window */
-tabbar tabbox tab:selected {
+/* Current tab: reverse video, the way tmux highlights the active window */
+tabbar tab:selected {
   background-color: var(--ghostty-fg);
   color: var(--ghostty-bg);
+  box-shadow: none;
 }
 
-/* Text + close button */
-tabbar tabbox tab label {
+tabbar tab label.tab-title {
   font-size: 12px;
   padding: 0;
 }
 
-tabbar tabbox tab:selected button image {
-  color: var(--ghostty-bg);
+/* Close / indicator buttons */
+tabbar tab button.flat {
+  min-height: 14px;
+  min-width: 14px;
+  padding: 0;
+  margin: 0 2px;
+  border-radius: 0;
+  color: alpha(var(--ghostty-fg), 0.45);
 }
 
-tabbar tabbox button {
+tabbar tab:selected button.flat {
+  color: alpha(var(--ghostty-bg), 0.65);
+}
+
+/* The "+" button at the end of the strip */
+tabbar .end-action button {
   min-height: 16px;
   min-width: 16px;
   padding: 0;
   margin: 0 2px;
   border-radius: 0;
+  color: alpha(var(--ghostty-fg), 0.5);
 }
 
-/* "+" button at the end of the bar */
-tabbar tabbox button.flat {
-  color: alpha(var(--ghostty-fg), 0.5);
+/* Titlebar strip above the terminal: keep it from being chunky */
+headerbar {
+  min-height: 28px;
+  padding: 0 6px;
+  margin: 0;
 }
