@@ -90,6 +90,7 @@
     "home/.config/mango": 511,
     "home/.config/mango/animations.conf": 511,
     "home/.config/mango/appearance.conf": 511,
+    "home/.config/mango/appearance.conf.save": 384,
     "home/.config/mango/binds.conf": 511,
     "home/.config/mango/config.conf": 384,
     "home/.config/mango/layout.conf": 511,
