@@ -11,6 +11,7 @@ $env.config.keybindings ++= [
 
 alias z = zellij
 alias oc = opencode
+alias c = clear
 
 def --env --wrapped e [...args] {
   let has_chooser_file = ($args | any {|arg|
