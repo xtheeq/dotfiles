@@ -1,4 +1,4 @@
-command = nu
+command = tmux
 font-family = JetBrains Mono
 font-size = 12
 theme = noctalia
