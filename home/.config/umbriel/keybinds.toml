@@ -29,7 +29,7 @@
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+Q" = { action = "window-close", repeat = false }
 
-"Mod+O" = { action = "overview-toggle spread", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
 
 "Mod+Comma" = "workspace-previous"
 "Mod+Period" = "workspace-next"
