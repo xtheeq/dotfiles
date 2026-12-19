@@ -1,6 +1,7 @@
 [tools]
 android-cli = "latest"
 bun = "latest"
+flutter = "latest"
 "github:voidzero-dev/vite-plus" = "latest"
 java = "17"
 node = "latest"
