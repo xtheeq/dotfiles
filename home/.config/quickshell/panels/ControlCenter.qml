@@ -110,6 +110,9 @@ PanelWindow {
 			now = new Date()
 			brightGet.running = true
 			volGet.running = true
+			if (wifiDevice) wifiDevice.scannerEnabled = true
+		} else {
+			if (wifiDevice) wifiDevice.scannerEnabled = false
 		}
 	}
 
