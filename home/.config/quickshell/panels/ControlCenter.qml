@@ -365,7 +365,7 @@ PanelWindow {
 				spacing: 8
 
 				Text {
-					text: drawer.audio && drawer.audio.muted ? "\uf026" : "\uf028"
+					text: drawer.muted ? "\uf026" : "\uf028"
 					font.family: "0xProto Nerd Font Mono"
 					font.pixelSize: 13
 					color: drawer.theme.text
@@ -380,13 +380,13 @@ PanelWindow {
 				Item { width: 1; height: 1 }
 
 				Text {
-					text: drawer.audio ? Math.round(drawer.audio.volume * 100) + "%" : ""
+					text: Math.round(drawer.volume * 100) + "%"
 					color: drawer.theme.dim
 					font.pixelSize: 11
 				}
 
 				Text {
-					text: drawer.audio && drawer.audio.muted ? " (muted)" : ""
+					text: drawer.muted ? " (muted)" : ""
 					color: drawer.theme.dim
 					font.pixelSize: 11
 				}
@@ -394,12 +394,11 @@ PanelWindow {
 
 			Slider {
 				width: parent.width
-				value: drawer.audio ? drawer.audio.volume : 0
+				value: drawer.volume
 				accent: drawer.theme.accent
 				trackColor: drawer.theme.buttonBg
-				onMoved: v => {
-					if (drawer.audio) drawer.audio.volume = v;
-				}
+				onMoved: v => drawer.volume = v
+				onCommitted: v => drawer.setVolume(v)
 			}
 
 			Row {
@@ -407,7 +406,7 @@ PanelWindow {
 				spacing: 8
 
 				Text {
-					text: drawer.audio && drawer.audio.muted ? "\uf131  Unmute" : "\uf130  Mute"
+					text: drawer.muted ? "\uf131  Unmute" : "\uf130  Mute"
 					color: drawer.theme.dim
 					font.pixelSize: 10
 					font.family: "0xProto Nerd Font Mono"
@@ -417,9 +416,7 @@ PanelWindow {
 					anchors.left: parent.left
 					width: parent.width
 					height: parent.height
-					onClicked: {
-						if (drawer.audio) drawer.audio.muted = !drawer.audio.muted;
-					}
+					onClicked: drawer.toggleMute()
 				}
 			}
 		}
