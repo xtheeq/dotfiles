@@ -4,7 +4,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Networking
 import Quickshell.Bluetooth
-import Quickshell.Services.Pipewire
 import "../components"
 
 // Left-side control center drawer. When open it reserves exclusive space,
@@ -93,8 +92,8 @@ PanelWindow {
 		return n
 	}
 
-	readonly property var sink: Pipewire.defaultAudioSink
-	readonly property var audio: sink ? sink.audio : null
+	property real volume: 0
+	property bool muted: false
 
 	property int brightnessPct: 50
 	property date now: new Date()
@@ -110,7 +109,44 @@ PanelWindow {
 		if (open) {
 			now = new Date()
 			brightGet.running = true
+			volGet.running = true
 		}
+	}
+
+	Process {
+		id: volGet
+		command: ["wpctl", "get-volume", "@DEFAULT_AUDIO_SINK@"]
+
+		stdout: StdioCollector {
+			id: volOut
+			onStreamFinished: {
+				const text = volOut.text
+				const match = text.match(/Volume:\s*([0-9.]+)/)
+				if (match) drawer.volume = parseFloat(match[1])
+				drawer.muted = text.includes("[MUTED]")
+			}
+		}
+	}
+
+	Process { id: volSet }
+
+	function setVolume(v) {
+		volSet.command = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", Math.round(v * 100) + "%"]
+		volSet.running = true
+	}
+
+	Process { id: muteSet }
+
+	Timer {
+		id: volRefresh
+		interval: 300
+		onTriggered: volGet.running = true
+	}
+
+	function toggleMute() {
+		muteSet.command = ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]
+		muteSet.running = true
+		volRefresh.restart()
 	}
 
 	Process {
