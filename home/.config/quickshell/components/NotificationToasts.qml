@@ -1,0 +1,152 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import Quickshell.Widgets
+
+// Notification toasts in the top-right corner. Not focusable - they never take
+// the keyboard away from the running application.
+PanelWindow {
+	id: toasts
+
+	property var theme: ({
+		bg: "#1a1b26",
+		card: "#1e1e2e",
+		inputBg: "#11111b",
+		border: "#414868",
+		text: "#c0caf5",
+		dim: "#7f849c",
+		accent: "#7aa2f7",
+		buttonBg: "#313244"
+	})
+	property var notifications: []
+	signal dismissRequested(var notification)
+	signal actionInvoked(var notification, var action)
+
+	visible: notifications.length > 0
+
+	anchors {
+		top: true
+		right: true
+	}
+
+	margins {
+		top: 10
+		right: 10
+	}
+
+	implicitWidth: 380
+	implicitHeight: column.height
+
+	color: "transparent"
+	exclusionMode: ExclusionMode.Ignore
+	focusable: false
+
+	WlrLayershell.layer: WlrLayer.Overlay
+	WlrLayershell.namespace: "quickshell-toasts"
+	WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+	Column {
+		id: column
+		width: parent.width
+		spacing: 8
+
+		Repeater {
+			model: toasts.notifications
+
+			delegate: Rectangle {
+				id: toast
+				required property var modelData
+
+				width: column.width
+				height: toastContent.implicitHeight + 24
+				radius: 12
+				color: toasts.theme.card
+				border.color: toasts.theme.border
+				border.width: 1
+
+				MouseArea {
+					id: hover
+					anchors.fill: parent
+					hoverEnabled: true
+					onClicked: toasts.dismissRequested(toast.modelData)
+				}
+
+				Timer {
+					interval: toast.modelData.expireTimeout > 0 ? toast.modelData.expireTimeout : 5000
+					running: !hover.containsMouse
+					onTriggered: toasts.dismissRequested(toast.modelData)
+				}
+
+				Column {
+					id: toastContent
+					anchors {
+						left: parent.left
+						right: parent.right
+						top: parent.top
+						margins: 12
+					}
+					spacing: 6
+
+					Row {
+						width: parent.width
+						spacing: 8
+
+						IconImage {
+							width: 20
+							height: 20
+							source: toast.modelData.appIcon ? Quickshell.iconPath(toast.modelData.appIcon, true) : ""
+						}
+
+						Text {
+							width: parent.width - 28
+							text: toast.modelData.summary || ""
+							color: toasts.theme.text
+							font.pixelSize: 13
+							font.bold: true
+							elide: Text.ElideRight
+						}
+					}
+
+					Text {
+						width: parent.width
+						text: toast.modelData.body || ""
+						color: toasts.theme.dim
+						font.pixelSize: 12
+						wrapMode: Text.Wrap
+						visible: text.length > 0
+					}
+
+					Row {
+						spacing: 6
+						Repeater {
+							model: toast.modelData.actions || []
+
+							delegate: Rectangle {
+								id: actionButton
+								required property var modelData
+
+								width: actionLabel.implicitWidth + 18
+								height: 26
+								radius: 6
+								color: toasts.theme.buttonBg
+
+								Text {
+									id: actionLabel
+									anchors.centerIn: parent
+									text: actionButton.modelData.text
+									color: toasts.theme.accent
+									font.pixelSize: 11
+								}
+
+								MouseArea {
+									anchors.fill: parent
+									onClicked: toasts.actionInvoked(toast.modelData, actionButton.modelData)
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

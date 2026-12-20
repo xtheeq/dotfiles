@@ -24,6 +24,7 @@ zls = "latest"
 "~/.config/mangobar" = { mode = "track" }
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
+"~/.config/quickshell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }
 "~/.config/tmux" = { mode = "track" }
 "~/.config/umbriel" = { mode = "track" }
