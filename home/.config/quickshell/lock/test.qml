@@ -1,12 +1,21 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
-// Safe harness: the lock UI in a normal floating window, without locking
-// the session. Run with: qs -p ~/.config/quickshell/lock/test.qml
+// Safe harness: the lock UI in an overlay window, without locking the
+// session. Run with: qs -p ~/.config/quickshell/lock/test.qml
 ShellRoot {
-	FloatingWindow {
-		width: 900
-		height: 560
+	PanelWindow {
+		anchors {
+			top: true
+			left: true
+			bottom: true
+			right: true
+		}
+
+		focusable: true
+		WlrLayershell.layer: WlrLayer.Overlay
+		WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
 		LockSurface {
 			anchors.fill: parent
