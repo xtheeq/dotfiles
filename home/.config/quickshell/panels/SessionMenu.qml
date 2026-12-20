@@ -18,10 +18,12 @@ Popup {
 
 	property int selectedIndex: 0
 
+	signal lockRequested()
+
 	onOpenChanged: if (open) selectedIndex = 0
 
 	function run(action) {
-		if (action === "lock") Quickshell.execDetached(["swaylock", "-f"])
+		if (action === "lock") session.lockRequested()
 		else if (action === "logout") Quickshell.execDetached(["mmsg", "dispatch", "quit"])
 		else if (action === "suspend") Quickshell.execDetached(["systemctl", "suspend"])
 		else if (action === "hibernate") Quickshell.execDetached(["systemctl", "hibernate"])
