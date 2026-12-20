@@ -1,4 +1,6 @@
 $env.EDITOR = "hx"
+# Flutter web tooling: use Helium (Chromium-based) instead of Chrome
+$env.CHROME_EXECUTABLE = "/usr/bin/helium-browser-bin"
 $env.ANDROID_HOME = ($env.HOME | path join "Android" "Sdk")
 $env.PATH = ($env.PATH | split row (char esep) | prepend [
   ($env.ANDROID_HOME | path join "emulator")
