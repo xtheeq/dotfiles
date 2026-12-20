@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.Notifications
 import "components"
 import "panels"
+import "lock"
 
 ShellRoot {
 	id: root
@@ -69,6 +70,7 @@ ShellRoot {
 	SessionMenu {
 		id: session
 		theme: root.theme
+		onLockRequested: lockScreen.locked = true
 	}
 
 	ClipboardMenu {
@@ -101,6 +103,10 @@ ShellRoot {
 		onActionInvoked: (n, a) => root.invokeAction(n, a)
 	}
 
+	LockScreen {
+		id: lockScreen
+	}
+
 	function closeAll() {
 		launcher.open = false
 		session.open = false
@@ -124,6 +130,7 @@ ShellRoot {
 		function toggleNetwork(): void { root.toggle(network) }
 		function toggleNotifications(): void { root.toggle(center) }
 		function toggleDnd(): void { root.dnd = !root.dnd }
+		function lock(): void { lockScreen.locked = true }
 		function closeAll(): void { root.closeAll() }
 	}
 }
