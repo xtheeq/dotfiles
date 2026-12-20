@@ -47,7 +47,13 @@ Popup {
 	function launch(index) {
 		const entry = results[index]
 		if (!entry) return
-		entry.execute()
+		if (entry.runInTerminal) {
+			const context = { command: ["foot", "-e"].concat(entry.command) }
+			if (entry.workingDirectory) context.workingDirectory = entry.workingDirectory
+			Quickshell.execDetached(context)
+		} else {
+			entry.execute()
+		}
 		open = false
 	}
 
