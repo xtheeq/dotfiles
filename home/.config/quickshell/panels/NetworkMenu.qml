@@ -216,6 +216,7 @@ Popup {
 		width: network.innerWidth
 		height: network.innerHeight - 30 - 18 - 14 - 2 * 10
 			- (connectedCard.visible ? 56 + 10 : 0)
+			- (network.wiredDevice !== null ? 30 + 10 : 0)
 			- (passwordBox.visible ? 40 + 10 : 0)
 			- (errorText.visible ? 16 + 10 : 0)
 
@@ -323,7 +324,7 @@ Popup {
 
 	Rectangle {
 		width: network.innerWidth
-		height: wiredDevice.visible ? 30 : 0
+		height: network.wiredDevice !== null ? 30 : 0
 		visible: network.wiredDevice !== null
 		color: "transparent"
 
