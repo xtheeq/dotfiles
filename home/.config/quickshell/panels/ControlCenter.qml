@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Networking
 import Quickshell.Bluetooth
@@ -25,6 +26,7 @@ PanelWindow {
 	})
 
 	signal dndToggled()
+	signal networkRequested()
 	signal launcherRequested()
 	signal clipboardRequested()
 	signal notificationsRequested()
@@ -312,7 +314,7 @@ PanelWindow {
 
 				MouseArea {
 					anchors.fill: parent
-					onClicked: drawer.notificationsRequested() // replaced below
+					onClicked: drawer.networkRequested()
 				}
 			}
 		}

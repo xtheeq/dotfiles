@@ -83,6 +83,20 @@ ShellRoot {
 		theme: root.theme
 	}
 
+	ControlCenter {
+		id: controlCenter
+		theme: root.theme
+		dnd: root.dnd
+
+		onDndToggled: root.dnd = !root.dnd
+		onNetworkRequested: root.toggle(network)
+		onLauncherRequested: root.toggle(launcher)
+		onClipboardRequested: root.toggle(clipboard)
+		onNotificationsRequested: root.toggle(center)
+		onSessionRequested: root.toggle(session)
+		onLockRequested: lockScreen.locked = true
+	}
+
 	NotificationCenter {
 		id: center
 		theme: root.theme
@@ -113,6 +127,7 @@ ShellRoot {
 		clipboard.open = false
 		network.open = false
 		center.open = false
+		controlCenter.open = false
 	}
 
 	function toggle(panel) {
@@ -128,6 +143,7 @@ ShellRoot {
 		function toggleSession(): void { root.toggle(session) }
 		function toggleClipboard(): void { root.toggle(clipboard) }
 		function toggleNetwork(): void { root.toggle(network) }
+		function toggleControlCenter(): void { root.toggle(controlCenter) }
 		function toggleNotifications(): void { root.toggle(center) }
 		function toggleDnd(): void { root.dnd = !root.dnd }
 		function lock(): void { lockScreen.locked = true }
