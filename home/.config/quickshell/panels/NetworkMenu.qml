@@ -6,7 +6,7 @@ import "../components"
 Popup {
 	id: network
 	cardWidth: 460
-	cardHeight: 480
+	cardHeight: 540
 
 	readonly property var wifiDevice: {
 		const devices = Networking.devices.values
@@ -16,11 +16,25 @@ Popup {
 		return null
 	}
 
+	readonly property var wiredDevice: {
+		const devices = Networking.devices.values
+		for (let i = 0; i < devices.length; i++)
+			if (devices[i].type === DeviceType.Wired)
+				return devices[i]
+		return null
+	}
+
 	readonly property var networks: {
 		if (!network.wifiDevice) return []
 		const list = network.wifiDevice.networks.values.slice()
 		list.sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || (b.signalStrength - a.signalStrength))
 		return list
+	}
+
+	readonly property var connectedNetwork: {
+		for (const n of network.networks)
+			if (n.connected) return n
+		return null
 	}
 
 	property var pendingNetwork: null
@@ -67,10 +81,20 @@ Popup {
 
 	function signalGlyph(strength) {
 		if (strength >= 0.75) return "▂▄▆█"
-		if (strength >= 0.5) return "▂▄▆"
-		if (strength >= 0.25) return "▂▄"
-		return "▂"
+		if (strength >= 0.5) return "▂▄▆ "
+		if (strength >= 0.25) return "▂▄  "
+		return "▂   "
 	}
+
+	function statusLabel(net) {
+		if (net.state === ConnectionState.Connecting) return "Connecting…"
+		if (net.state === ConnectionState.Disconnecting) return "Disconnecting…"
+		if (net.connected) return "Connected"
+		if (net.known) return "Saved"
+		return ""
+	}
+
+	// ---- header -------------------------------------------------------------
 
 	Row {
 		width: network.innerWidth
@@ -85,20 +109,35 @@ Popup {
 			font.bold: true
 		}
 
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			visible: network.wifiDevice ? network.wifiDevice.scannerEnabled : false
+			text: "scanning…"
+			color: network.theme.dim
+			font.pixelSize: 11
+		}
+
 		Item { width: 1; height: 1 }
 
+		// Wi-Fi switch
 		Rectangle {
 			anchors.verticalCenter: parent.verticalCenter
-			width: 76
-			height: 26
-			radius: 13
+			width: 36
+			height: 20
+			radius: 10
 			color: Networking.wifiEnabled ? network.theme.accent : network.theme.buttonBg
 
-			Text {
-				anchors.centerIn: parent
-				text: Networking.wifiEnabled ? "Wi-Fi on" : "Wi-Fi off"
-				color: Networking.wifiEnabled ? "#11111b" : network.theme.text
-				font.pixelSize: 11
+			Rectangle {
+				width: 16
+				height: 16
+				radius: 8
+				y: 2
+				x: Networking.wifiEnabled ? 18 : 2
+				color: "#1a1b26"
+
+				Behavior on x {
+					NumberAnimation { duration: 120 }
+				}
 			}
 
 			MouseArea {
@@ -108,10 +147,77 @@ Popup {
 		}
 	}
 
+	// ---- current connection card --------------------------------------------
+
+	Rectangle {
+		id: connectedCard
+		width: network.innerWidth
+		height: 56
+		radius: 10
+		color: network.theme.inputBg
+		visible: network.connectedNetwork !== null
+
+		Column {
+			anchors.left: parent.left
+			anchors.leftMargin: 12
+			anchors.verticalCenter: parent.verticalCenter
+			spacing: 2
+
+			Text {
+				text: network.connectedNetwork ? network.connectedNetwork.name : ""
+				color: network.theme.text
+				font.pixelSize: 14
+				font.bold: true
+			}
+
+			Text {
+				text: network.wifiDevice && network.wifiDevice.connected ? "Connected" : "Connecting…"
+				color: network.theme.accent
+				font.pixelSize: 11
+			}
+		}
+
+		Rectangle {
+			anchors.right: parent.right
+			anchors.rightMargin: 10
+			anchors.verticalCenter: parent.verticalCenter
+			width: 82
+			height: 26
+			radius: 13
+			color: network.theme.buttonBg
+
+			Text {
+				anchors.centerIn: parent
+				text: "Disconnect"
+				color: network.theme.text
+				font.pixelSize: 11
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: if (network.connectedNetwork) network.connectedNetwork.disconnect()
+			}
+		}
+	}
+
+	// ---- section label -------------------------------------------------------
+
+	Text {
+		text: "AVAILABLE NETWORKS"
+		color: network.theme.dim
+		font.pixelSize: 10
+		font.letterSpacing: 1
+	}
+
+	// ---- network list --------------------------------------------------------
+
 	ListView {
 		id: list
 		width: network.innerWidth
-		height: network.innerHeight - 48 - (passwordBox.visible ? 46 : 0) - (errorText.visible ? 24 : 0)
+		height: network.innerHeight - 30 - 18 - 14 - 2 * 10
+			- (connectedCard.visible ? 56 + 10 : 0)
+			- (passwordBox.visible ? 40 + 10 : 0)
+			- (errorText.visible ? 16 + 10 : 0)
 
 		model: network.networks
 		clip: true
@@ -136,9 +242,9 @@ Popup {
 			required property var modelData
 
 			width: list.width
-			height: 38
+			height: 40
 			radius: 8
-			color: index === list.currentIndex ? network.theme.buttonBg : "transparent"
+			color: (index === list.currentIndex || hover.containsMouse) ? network.theme.buttonBg : "transparent"
 
 			Connections {
 				target: entry.modelData
@@ -153,7 +259,7 @@ Popup {
 				anchors.left: parent.left
 				anchors.leftMargin: 10
 				anchors.verticalCenter: parent.verticalCenter
-				width: 36
+				width: 42
 				text: network.signalGlyph(entry.modelData.signalStrength)
 				font.family: "JetBrains Mono"
 				font.pixelSize: 11
@@ -163,8 +269,8 @@ Popup {
 			Text {
 				id: nameText
 				anchors.left: signalBars.right
-				anchors.leftMargin: 6
-				anchors.right: statusText.left
+				anchors.leftMargin: 4
+				anchors.right: lockGlyph.left
 				anchors.rightMargin: 8
 				anchors.verticalCenter: parent.verticalCenter
 				text: entry.modelData.name || "(hidden)"
@@ -174,22 +280,29 @@ Popup {
 			}
 
 			Text {
+				id: lockGlyph
+				anchors.right: statusText.left
+				anchors.rightMargin: 8
+				anchors.verticalCenter: parent.verticalCenter
+				visible: entry.modelData.security !== WifiSecurityType.Open
+				text: "\uf023"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 10
+				color: network.theme.dim
+			}
+
+			Text {
 				id: statusText
 				anchors.right: parent.right
-				anchors.rightMargin: 10
+				anchors.rightMargin: 12
 				anchors.verticalCenter: parent.verticalCenter
-				font.family: "0xProto Nerd Font Mono"
-				font.pixelSize: 12
+				text: network.statusLabel(entry.modelData)
 				color: entry.modelData.connected ? network.theme.accent : network.theme.dim
-				text: {
-					if (entry.modelData.state === ConnectionState.Connecting) return "…"
-					if (entry.modelData.connected) return "\uf00c"
-					if (entry.modelData.security !== WifiSecurityType.Open) return "\uf023"
-					return ""
-				}
+				font.pixelSize: 11
 			}
 
 			MouseArea {
+				id: hover
 				anchors.fill: parent
 				hoverEnabled: true
 				onEntered: list.currentIndex = entry.index
@@ -206,12 +319,44 @@ Popup {
 		}
 	}
 
+	// ---- wired row -----------------------------------------------------------
+
+	Rectangle {
+		width: network.innerWidth
+		height: wiredDevice.visible ? 30 : 0
+		visible: network.wiredDevice !== null
+		color: "transparent"
+
+		Text {
+			anchors.left: parent.left
+			anchors.leftMargin: 10
+			anchors.verticalCenter: parent.verticalCenter
+			text: "\uf6ff  Wired"
+			font.family: "0xProto Nerd Font Mono"
+			color: network.theme.text
+			font.pixelSize: 12
+		}
+
+		Text {
+			anchors.right: parent.right
+			anchors.rightMargin: 12
+			anchors.verticalCenter: parent.verticalCenter
+			text: network.wiredDevice && network.wiredDevice.connected ? "Connected" : "Disconnected"
+			color: network.wiredDevice && network.wiredDevice.connected ? network.theme.accent : network.theme.dim
+			font.pixelSize: 11
+		}
+	}
+
+	// ---- password prompt -----------------------------------------------------
+
 	Rectangle {
 		id: passwordBox
 		width: network.innerWidth
 		height: 40
 		radius: 8
 		color: network.theme.inputBg
+		border.color: password.activeFocus ? network.theme.accent : network.theme.border
+		border.width: 1
 		visible: network.pendingNetwork !== null
 
 		TextInput {
@@ -248,6 +393,8 @@ Popup {
 		}
 	}
 
+	// ---- error + footer ------------------------------------------------------
+
 	Text {
 		id: errorText
 		width: network.innerWidth
@@ -255,5 +402,12 @@ Popup {
 		visible: text.length > 0
 		color: "#f7768e"
 		font.pixelSize: 12
+	}
+
+	Text {
+		width: network.innerWidth
+		text: "↑↓ navigate · Enter connect · Esc close"
+		color: network.theme.dim
+		font.pixelSize: 10
 	}
 }
