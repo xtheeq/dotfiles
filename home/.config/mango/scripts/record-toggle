@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Toggle a wlr-shot window recording (H.264 mp4 with audio).
+
+outdir="${XDG_VIDEOS_DIR:-$HOME/Videos}"
+mkdir -p "$outdir"
+
+if pgrep -f "[w]lr-shot record" >/dev/null; then
+	pkill -INT -f "[w]lr-shot record"
+	notify-send "Recording stopped" "Saved in $outdir" 2>/dev/null
+else
+	file="$outdir/rec-$(date +%Y%m%d-%H%M%S).mp4"
+	setsid -f wlr-shot record --pick-window "$file" >/dev/null 2>&1
+fi
