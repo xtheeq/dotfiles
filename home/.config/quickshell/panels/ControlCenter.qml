@@ -1,28 +1,16 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import Quickshell.Wayland
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import "../components"
 
-// Left-side control center drawer. When open it reserves exclusive space,
-// so tiled windows shrink instead of hiding underneath it.
-PanelWindow {
+Popup {
 	id: drawer
+	cardWidth: 420
+	cardHeight: 470
 
-	property bool open: false
 	property bool dnd: false
-	property var theme: ({
-		bg: "#1a1b26",
-		card: "#1e1e2e",
-		inputBg: "#11111b",
-		border: "#414868",
-		text: "#c0caf5",
-		dim: "#7f849c",
-		accent: "#7aa2f7",
-		buttonBg: "#313244"
-	})
 
 	signal dndToggled()
 	signal networkRequested()
@@ -31,35 +19,6 @@ PanelWindow {
 	signal notificationsRequested()
 	signal sessionRequested()
 	signal lockRequested()
-
-	anchors {
-		left: true
-		top: true
-		bottom: true
-	}
-
-	implicitWidth: 320
-	exclusiveZone: open ? implicitWidth : 0
-	exclusionMode: ExclusionMode.Normal
-
-	visible: open
-	color: theme.bg
-	focusable: open
-
-	WlrLayershell.layer: WlrLayer.Top
-	WlrLayershell.namespace: "quickshell-control-center"
-	WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
-
-	contentItem {
-		focus: drawer.open
-
-		Keys.onPressed: event => {
-			if (event.key === Qt.Key_Escape) {
-				drawer.open = false;
-				event.accepted = true;
-			}
-		}
-	}
 
 	// ---- state --------------------------------------------------------------
 
@@ -94,7 +53,6 @@ PanelWindow {
 
 	property real volume: 0
 	property bool muted: false
-
 	property int brightnessPct: 50
 	property date now: new Date()
 
@@ -115,6 +73,8 @@ PanelWindow {
 			if (wifiDevice) wifiDevice.scannerEnabled = false
 		}
 	}
+
+	// ---- volume (wpctl) -----------------------------------------------------
 
 	Process {
 		id: volGet
@@ -152,6 +112,8 @@ PanelWindow {
 		volRefresh.restart()
 	}
 
+	// ---- brightness (brightnessctl) ----------------------------------------
+
 	Process {
 		id: brightGet
 		command: ["sh", "-c", "brightnessctl -m | cut -d, -f4 | tr -d '%'"]
@@ -173,373 +135,370 @@ PanelWindow {
 		brightSet.running = true
 	}
 
-	// ---- layout -------------------------------------------------------------
+	// ---- clock --------------------------------------------------------------
 
 	Column {
-		anchors.fill: parent
-		anchors.margins: 16
-		spacing: 14
+		width: parent.width
+		spacing: 2
 
-		// clock
-		Column {
-			width: parent.width
-			spacing: 2
-
-			Text {
-				text: {
-					const h = drawer.now.getHours().toString().padStart(2, "0")
-					const m = drawer.now.getMinutes().toString().padStart(2, "0")
-					return h + ":" + m
-				}
-				color: drawer.theme.text
-				font.family: "JetBrains Mono"
-				font.weight: Font.Light
-				font.pixelSize: 44
+		Text {
+			text: {
+				const h = drawer.now.getHours().toString().padStart(2, "0")
+				const m = drawer.now.getMinutes().toString().padStart(2, "0")
+				return h + ":" + m
 			}
-
-			Text {
-				text: drawer.now.toLocaleDateString(Qt.locale(), "dddd, d MMMM")
-				color: drawer.theme.dim
-				font.family: "JetBrains Mono"
-				font.pixelSize: 12
-			}
+			color: drawer.theme.text
+			font.family: "JetBrains Mono"
+			font.weight: Font.Light
+			font.pixelSize: 36
 		}
 
-		// quick tiles
-		Grid {
-			width: parent.width
-			columns: 2
-			spacing: 10
-
-			// Wi-Fi
-			Rectangle {
-				width: (parent.width - 10) / 2
-				height: 64
-				radius: 12
-				color: Networking.wifiEnabled ? drawer.theme.buttonBg : drawer.theme.inputBg
-				border.color: Networking.wifiEnabled ? drawer.theme.accent : drawer.theme.border
-				border.width: 1
-
-				Column {
-					anchors.left: parent.left
-					anchors.leftMargin: 12
-					anchors.verticalCenter: parent.verticalCenter
-					spacing: 3
-
-					Text {
-						text: "Wi-Fi"
-						color: drawer.theme.text
-						font.pixelSize: 12
-						font.bold: true
-					}
-
-					Text {
-						text: Networking.wifiEnabled ? (drawer.connectedSsid || "On") : "Off"
-						color: drawer.theme.dim
-						font.pixelSize: 10
-						width: 110
-						elide: Text.ElideRight
-					}
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-				}
-			}
-
-			// Bluetooth
-			Rectangle {
-				width: (parent.width - 10) / 2
-				height: 64
-				radius: 12
-				color: drawer.btAdapter && drawer.btAdapter.enabled ? drawer.theme.buttonBg : drawer.theme.inputBg
-				border.color: drawer.btAdapter && drawer.btAdapter.enabled ? drawer.theme.accent : drawer.theme.border
-				border.width: 1
-
-				Column {
-					anchors.left: parent.left
-					anchors.leftMargin: 12
-					anchors.verticalCenter: parent.verticalCenter
-					spacing: 3
-
-					Text {
-						text: "Bluetooth"
-						color: drawer.theme.text
-						font.pixelSize: 12
-						font.bold: true
-					}
-
-					Text {
-						text: drawer.btAdapter && drawer.btAdapter.enabled
-							? (drawer.btConnectedCount > 0 ? drawer.btConnectedCount + " connected" : "On")
-							: "Off"
-						color: drawer.theme.dim
-						font.pixelSize: 10
-					}
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					onClicked: {
-						if (drawer.btAdapter) drawer.btAdapter.enabled = !drawer.btAdapter.enabled;
-					}
-				}
-			}
-
-			// Do not disturb
-			Rectangle {
-				width: (parent.width - 10) / 2
-				height: 64
-				radius: 12
-				color: drawer.dnd ? drawer.theme.buttonBg : drawer.theme.inputBg
-				border.color: drawer.dnd ? drawer.theme.accent : drawer.theme.border
-				border.width: 1
-
-				Column {
-					anchors.left: parent.left
-					anchors.leftMargin: 12
-					anchors.verticalCenter: parent.verticalCenter
-					spacing: 3
-
-					Text {
-						text: "Do not disturb"
-						color: drawer.theme.text
-						font.pixelSize: 12
-						font.bold: true
-					}
-
-					Text {
-						text: drawer.dnd ? "On" : "Off"
-						color: drawer.theme.dim
-						font.pixelSize: 10
-					}
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					onClicked: drawer.dndToggled()
-				}
-			}
-
-			// Network details
-			Rectangle {
-				width: (parent.width - 10) / 2
-				height: 64
-				radius: 12
-				color: drawer.theme.inputBg
-				border.color: drawer.theme.border
-				border.width: 1
-
-				Column {
-					anchors.left: parent.left
-					anchors.leftMargin: 12
-					anchors.verticalCenter: parent.verticalCenter
-					spacing: 3
-
-					Text {
-						text: "Network"
-						color: drawer.theme.text
-						font.pixelSize: 12
-						font.bold: true
-					}
-
-					Text {
-						text: "Wi-Fi & Bluetooth →"
-						color: drawer.theme.dim
-						font.pixelSize: 10
-					}
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					onClicked: drawer.networkRequested()
-				}
-			}
+		Text {
+			text: drawer.now.toLocaleDateString(Qt.locale(), "dddd, d MMMM")
+			color: drawer.theme.dim
+			font.family: "JetBrains Mono"
+			font.pixelSize: 12
 		}
+	}
 
-		// volume
-		Column {
-			width: parent.width
-			spacing: 6
+	// ---- quick tiles --------------------------------------------------------
 
-			Row {
-				width: parent.width
-				spacing: 8
+	Grid {
+		width: parent.width
+		columns: 2
+		spacing: 10
+
+		// Wi-Fi
+		Rectangle {
+			width: (parent.width - 10) / 2
+			height: 64
+			radius: 12
+			color: Networking.wifiEnabled ? drawer.theme.buttonBg : drawer.theme.inputBg
+			border.color: Networking.wifiEnabled ? drawer.theme.accent : drawer.theme.border
+			border.width: 1
+
+			Column {
+				anchors.left: parent.left
+				anchors.leftMargin: 12
+				anchors.verticalCenter: parent.verticalCenter
+				spacing: 3
 
 				Text {
-					text: drawer.muted ? "\uf026" : "\uf028"
-					font.family: "0xProto Nerd Font Mono"
-					font.pixelSize: 13
+					text: "Wi-Fi"
 					color: drawer.theme.text
+					font.pixelSize: 12
+					font.bold: true
 				}
 
 				Text {
-					text: "Volume"
-					color: drawer.theme.text
-					font.pixelSize: 11
-				}
-
-				Item { width: 1; height: 1 }
-
-				Text {
-					text: Math.round(drawer.volume * 100) + "%"
-					color: drawer.theme.dim
-					font.pixelSize: 11
-				}
-
-				Text {
-					text: drawer.muted ? " (muted)" : ""
-					color: drawer.theme.dim
-					font.pixelSize: 11
-				}
-			}
-
-			Slider {
-				width: parent.width
-				value: drawer.volume
-				accent: drawer.theme.accent
-				trackColor: drawer.theme.buttonBg
-				onMoved: v => drawer.volume = v
-				onCommitted: v => drawer.setVolume(v)
-			}
-
-			Row {
-				width: parent.width
-				spacing: 8
-
-				Text {
-					text: drawer.muted ? "\uf131  Unmute" : "\uf130  Mute"
+					text: Networking.wifiEnabled ? (drawer.connectedSsid || "On") : "Off"
 					color: drawer.theme.dim
 					font.pixelSize: 10
-					font.family: "0xProto Nerd Font Mono"
+					width: 130
+					elide: Text.ElideRight
+				}
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
+			}
+		}
+
+		// Bluetooth
+		Rectangle {
+			width: (parent.width - 10) / 2
+			height: 64
+			radius: 12
+			color: drawer.btAdapter && drawer.btAdapter.enabled ? drawer.theme.buttonBg : drawer.theme.inputBg
+			border.color: drawer.btAdapter && drawer.btAdapter.enabled ? drawer.theme.accent : drawer.theme.border
+			border.width: 1
+
+			Column {
+				anchors.left: parent.left
+				anchors.leftMargin: 12
+				anchors.verticalCenter: parent.verticalCenter
+				spacing: 3
+
+				Text {
+					text: "Bluetooth"
+					color: drawer.theme.text
+					font.pixelSize: 12
+					font.bold: true
 				}
 
-				MouseArea {
-					anchors.left: parent.left
-					width: parent.width
-					height: parent.height
-					onClicked: drawer.toggleMute()
+				Text {
+					text: drawer.btAdapter && drawer.btAdapter.enabled
+						? (drawer.btConnectedCount > 0 ? drawer.btConnectedCount + " connected" : "On")
+						: "Off"
+					color: drawer.theme.dim
+					font.pixelSize: 10
+				}
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: {
+					if (drawer.btAdapter) drawer.btAdapter.enabled = !drawer.btAdapter.enabled;
 				}
 			}
 		}
 
-		// brightness
-		Column {
-			width: parent.width
-			spacing: 6
+		// Do not disturb
+		Rectangle {
+			width: (parent.width - 10) / 2
+			height: 64
+			radius: 12
+			color: drawer.dnd ? drawer.theme.buttonBg : drawer.theme.inputBg
+			border.color: drawer.dnd ? drawer.theme.accent : drawer.theme.border
+			border.width: 1
 
-			Row {
-				width: parent.width
-				spacing: 8
+			Column {
+				anchors.left: parent.left
+				anchors.leftMargin: 12
+				anchors.verticalCenter: parent.verticalCenter
+				spacing: 3
 
 				Text {
-					text: "\uf185"
-					font.family: "0xProto Nerd Font Mono"
-					font.pixelSize: 13
+					text: "Do not disturb"
 					color: drawer.theme.text
+					font.pixelSize: 12
+					font.bold: true
 				}
 
 				Text {
-					text: "Brightness"
-					color: drawer.theme.text
-					font.pixelSize: 11
-				}
-
-				Item { width: 1; height: 1 }
-
-				Text {
-					text: drawer.brightnessPct + "%"
+					text: drawer.dnd ? "On" : "Off"
 					color: drawer.theme.dim
-					font.pixelSize: 11
-				}
-
-				Text {
-					text: "\uf068"
-					font.family: "0xProto Nerd Font Mono"
-					font.pixelSize: 11
-					color: drawer.theme.dim
-				}
-
-				MouseArea {
-					width: 16
-					height: 16
-					onClicked: drawer.setBrightness(-5)
-				}
-
-				Text {
-					text: "\uf067"
-					font.family: "0xProto Nerd Font Mono"
-					font.pixelSize: 11
-					color: drawer.theme.dim
-				}
-
-				MouseArea {
-					width: 16
-					height: 16
-					onClicked: drawer.setBrightness(5)
+					font.pixelSize: 10
 				}
 			}
 
-			Rectangle {
-				width: parent.width
-				height: 4
-				radius: 2
-				color: drawer.theme.buttonBg
-
-				Rectangle {
-					width: parent.width * drawer.brightnessPct / 100
-					height: parent.height
-					radius: 2
-					color: drawer.theme.accent
-				}
+			MouseArea {
+				anchors.fill: parent
+				onClicked: drawer.dndToggled()
 			}
 		}
 
-		Item { width: 1; height: 1 }
+		// Network details
+		Rectangle {
+			width: (parent.width - 10) / 2
+			height: 64
+			radius: 12
+			color: drawer.theme.inputBg
+			border.color: drawer.theme.border
+			border.width: 1
 
-		// shortcuts
+			Column {
+				anchors.left: parent.left
+				anchors.leftMargin: 12
+				anchors.verticalCenter: parent.verticalCenter
+				spacing: 3
+
+				Text {
+					text: "Network"
+					color: drawer.theme.text
+					font.pixelSize: 12
+					font.bold: true
+				}
+
+				Text {
+					text: "Wi-Fi & Bluetooth →"
+					color: drawer.theme.dim
+					font.pixelSize: 10
+				}
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: drawer.networkRequested()
+			}
+		}
+	}
+
+	// ---- volume -------------------------------------------------------------
+
+	Column {
+		width: parent.width
+		spacing: 6
+
 		Row {
 			width: parent.width
 			spacing: 8
 
-			Repeater {
-				model: [
-					{ glyph: "\uf009", tip: "Launcher", signal: "launcher" },
-					{ glyph: "\uf0ea", tip: "Clipboard", signal: "clipboard" },
-					{ glyph: "\uf0f3", tip: "Notifications", signal: "notifications" },
-					{ glyph: "\uf023", tip: "Lock", signal: "lock" },
-					{ glyph: "\uf011", tip: "Session", signal: "session" }
-				]
+			Text {
+				text: drawer.muted ? "\uf026" : "\uf028"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 13
+				color: drawer.theme.text
+			}
 
-				delegate: Rectangle {
-					id: shortcut
-					required property var modelData
+			Text {
+				text: "Volume"
+				color: drawer.theme.text
+				font.pixelSize: 11
+			}
 
-					width: (drawer.width - 32 - 4 * 8) / 5
-					height: 40
-					radius: 10
-					color: shortcutHover.containsMouse ? drawer.theme.buttonBg : drawer.theme.inputBg
+			Item { width: 1; height: 1 }
 
-					Text {
-						anchors.centerIn: parent
-						text: shortcut.modelData.glyph
-						font.family: "0xProto Nerd Font Mono"
-						font.pixelSize: 14
-						color: drawer.theme.text
-					}
+			Text {
+				text: Math.round(drawer.volume * 100) + "%"
+				color: drawer.theme.dim
+				font.pixelSize: 11
+			}
 
-					MouseArea {
-						id: shortcutHover
-						anchors.fill: parent
-						hoverEnabled: true
-						onClicked: {
-							if (shortcut.modelData.signal === "launcher") drawer.launcherRequested()
-							else if (shortcut.modelData.signal === "clipboard") drawer.clipboardRequested()
-							else if (shortcut.modelData.signal === "notifications") drawer.notificationsRequested()
-							else if (shortcut.modelData.signal === "lock") drawer.lockRequested()
-							else if (shortcut.modelData.signal === "session") drawer.sessionRequested()
-						}
+			Text {
+				text: drawer.muted ? " (muted)" : ""
+				color: drawer.theme.dim
+				font.pixelSize: 11
+			}
+		}
+
+		Slider {
+			width: parent.width
+			value: drawer.volume
+			accent: drawer.theme.accent
+			trackColor: drawer.theme.buttonBg
+			onMoved: v => drawer.volume = v
+			onCommitted: v => drawer.setVolume(v)
+		}
+
+		Row {
+			width: parent.width
+			spacing: 8
+
+			Text {
+				text: drawer.muted ? "\uf131  Unmute" : "\uf130  Mute"
+				color: drawer.theme.dim
+				font.pixelSize: 10
+				font.family: "0xProto Nerd Font Mono"
+			}
+
+			MouseArea {
+				anchors.left: parent.left
+				width: parent.width
+				height: parent.height
+				onClicked: drawer.toggleMute()
+			}
+		}
+	}
+
+	// ---- brightness ---------------------------------------------------------
+
+	Column {
+		width: parent.width
+		spacing: 6
+
+		Row {
+			width: parent.width
+			spacing: 8
+
+			Text {
+				text: "\uf185"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 13
+				color: drawer.theme.text
+			}
+
+			Text {
+				text: "Brightness"
+				color: drawer.theme.text
+				font.pixelSize: 11
+			}
+
+			Item { width: 1; height: 1 }
+
+			Text {
+				text: drawer.brightnessPct + "%"
+				color: drawer.theme.dim
+				font.pixelSize: 11
+			}
+
+			Text {
+				text: "\uf068"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 11
+				color: drawer.theme.dim
+			}
+
+			MouseArea {
+				width: 16
+				height: 16
+				onClicked: drawer.setBrightness(-5)
+			}
+
+			Text {
+				text: "\uf067"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 11
+				color: drawer.theme.dim
+			}
+
+			MouseArea {
+				width: 16
+				height: 16
+				onClicked: drawer.setBrightness(5)
+			}
+		}
+
+		Rectangle {
+			width: parent.width
+			height: 4
+			radius: 2
+			color: drawer.theme.buttonBg
+
+			Rectangle {
+				width: parent.width * drawer.brightnessPct / 100
+				height: parent.height
+				radius: 2
+				color: drawer.theme.accent
+			}
+		}
+	}
+
+	Item { width: 1; height: 1 }
+
+	// ---- shortcuts ----------------------------------------------------------
+
+	Row {
+		width: parent.width
+		spacing: 8
+
+		Repeater {
+			model: [
+				{ glyph: "\uf009", signal: "launcher" },
+				{ glyph: "\uf0ea", signal: "clipboard" },
+				{ glyph: "\uf0f3", signal: "notifications" },
+				{ glyph: "\uf023", signal: "lock" },
+				{ glyph: "\uf011", signal: "session" }
+			]
+
+			delegate: Rectangle {
+				id: shortcut
+				required property var modelData
+
+				width: (drawer.innerWidth - 4 * 8) / 5
+				height: 40
+				radius: 10
+				color: shortcutHover.containsMouse ? drawer.theme.buttonBg : drawer.theme.inputBg
+
+				Text {
+					anchors.centerIn: parent
+					text: shortcut.modelData.glyph
+					font.family: "0xProto Nerd Font Mono"
+					font.pixelSize: 14
+					color: drawer.theme.text
+				}
+
+				MouseArea {
+					id: shortcutHover
+					anchors.fill: parent
+					hoverEnabled: true
+					onClicked: {
+						if (shortcut.modelData.signal === "launcher") drawer.launcherRequested()
+						else if (shortcut.modelData.signal === "clipboard") drawer.clipboardRequested()
+						else if (shortcut.modelData.signal === "notifications") drawer.notificationsRequested()
+						else if (shortcut.modelData.signal === "lock") drawer.lockRequested()
+						else if (shortcut.modelData.signal === "session") drawer.sessionRequested()
 					}
 				}
 			}
