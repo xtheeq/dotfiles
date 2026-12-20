@@ -307,11 +307,11 @@ Popup {
 				id: wifiList
 				width: wifiPage.width
 				height: wifiPage.height
-					- (connectedCard.visible ? 56 + 10 : 0)
+					- (network.connectedNetwork !== null ? 56 + 10 : 0)
 					- 18 - 10
-					- (wiredRow.height > 0 ? 30 + 10 : 0)
-					- (passwordBox.visible ? 40 + 10 : 0)
-					- (errorText.visible ? 16 + 10 : 0)
+					- (network.wiredDevice !== null ? 30 + 10 : 0)
+					- (network.pendingNetwork !== null ? 40 + 10 : 0)
+					- (network.error.length > 0 ? 16 + 10 : 0)
 
 				model: network.networks
 				clip: true
@@ -544,7 +544,7 @@ Popup {
 			ListView {
 				id: btList
 				width: btPage.width
-				height: btPage.height - (btAdapterCard.visible ? 56 + 10 : 0) - 18 - 10
+				height: btPage.height - (network.btAdapter !== null ? 56 + 10 : 0) - 18 - 10
 
 				model: network.btDevices
 				clip: true
