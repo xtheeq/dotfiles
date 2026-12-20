@@ -214,7 +214,7 @@ Popup {
 	ListView {
 		id: list
 		width: network.innerWidth
-		height: network.innerHeight - 30 - 18 - 14 - 2 * 10
+		height: network.innerHeight - 30 - 18 - 2 * 10
 			- (connectedCard.visible ? 56 + 10 : 0)
 			- (network.wiredDevice !== null ? 30 + 10 : 0)
 			- (passwordBox.visible ? 40 + 10 : 0)
@@ -403,12 +403,5 @@ Popup {
 		visible: text.length > 0
 		color: "#f7768e"
 		font.pixelSize: 12
-	}
-
-	Text {
-		width: network.innerWidth
-		text: "↑↓ navigate · Enter connect · Esc close"
-		color: network.theme.dim
-		font.pixelSize: 10
 	}
 }
