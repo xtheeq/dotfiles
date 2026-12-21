@@ -142,7 +142,10 @@ Popup {
 
 						MouseArea {
 							anchors.fill: parent
-							onClicked: center.dismissRequested(entry.modelData)
+							onClicked: {
+								const n = entry.modelData
+								Qt.callLater(() => center.dismissRequested(n))
+							}
 						}
 					}
 				}
@@ -180,7 +183,11 @@ Popup {
 
 							MouseArea {
 								anchors.fill: parent
-								onClicked: center.actionInvoked(entry.modelData, actionButton.modelData)
+								onClicked: {
+									const n = entry.modelData
+									const a = actionButton.modelData
+									Qt.callLater(() => center.actionInvoked(n, a))
+								}
 							}
 						}
 					}
