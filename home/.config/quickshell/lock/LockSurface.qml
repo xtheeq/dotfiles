@@ -61,9 +61,11 @@ Rectangle {
 		Text {
 			anchors.horizontalCenter: parent.horizontalCenter
 			text: {
-				const h = root.now.getHours().toString().padStart(2, "0")
+				const hours = root.now.getHours()
+				const h = (hours % 12 || 12).toString().padStart(2, "0")
 				const m = root.now.getMinutes().toString().padStart(2, "0")
-				return h + ":" + m
+				const ap = hours < 12 ? "AM" : "PM"
+				return h + ":" + m + " " + ap
 			}
 			color: "#c0caf5"
 			font.family: "JetBrains Mono"
