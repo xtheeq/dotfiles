@@ -24,7 +24,7 @@ def --env --wrapped e [...args] {
   if $has_chooser_file {
     let status_code = (
       try {
-        run-external "/home/atheeq/.cargo/bin/elio" ...$args
+        run-external $elio ...$args
         $env.LAST_EXIT_CODE
       } catch {|e| ($e.exit_code? | default 127) }
     )
