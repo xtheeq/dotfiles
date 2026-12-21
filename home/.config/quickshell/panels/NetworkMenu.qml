@@ -1,13 +1,15 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Networking
 import Quickshell.Bluetooth
 import "../components"
 
-Popup {
+Panel {
 	id: network
 	cardWidth: 460
-	cardHeight: 540
+	cardHeight: 560
+	contentSpacing: Theme.space2Half
 
 	// 0 = wifi, 1 = bluetooth
 	property int tab: 0
@@ -103,7 +105,7 @@ Popup {
 		} else {
 			pendingNetwork = net
 			password.text = ""
-			password.forceActiveFocus()
+			Qt.callLater(() => password.takeFocus())
 		}
 	}
 
@@ -140,182 +142,101 @@ Popup {
 
 	// ---- header -------------------------------------------------------------
 
-	Row {
+	PanelHeader {
+		id: header
 		width: network.innerWidth
-		height: 30
-		spacing: 8
+		title: network.tab === 0 ? "Network" : "Bluetooth"
+		subtitle: network.tab === 0
+			? (network.wifiDevice ? (network.connectedNetwork ? network.connectedNetwork.name : "Wi-Fi") : "No Wi-Fi device")
+			: (network.btAdapter ? (network.btAdapter.name || "Bluetooth") : "No adapter")
 
-		Text {
+		Switch {
 			anchors.verticalCenter: parent.verticalCenter
-			text: network.tab === 0 ? "Network" : "Bluetooth"
-			color: network.theme.text
-			font.pixelSize: 15
-			font.bold: true
-		}
-
-		Text {
-			anchors.verticalCenter: parent.verticalCenter
-			visible: network.tab === 0 && network.wifiDevice ? network.wifiDevice.scannerEnabled : false
-			text: "scanning…"
-			color: network.theme.dim
-			font.pixelSize: 11
-		}
-
-		Item { width: 1; height: 1 }
-
-		// Switch: Wi-Fi on tab 0, Bluetooth on tab 1.
-		Rectangle {
-			anchors.verticalCenter: parent.verticalCenter
-			width: 36
-			height: 20
-			radius: 10
-			property bool on: network.tab === 0
+			checked: network.tab === 0
 				? Networking.wifiEnabled
 				: (network.btAdapter ? network.btAdapter.enabled : false)
-			color: on ? network.theme.accent : network.theme.buttonBg
-
-			Rectangle {
-				width: 16
-				height: 16
-				radius: 8
-				y: 2
-				x: parent.on ? 18 : 2
-				color: "#1a1b26"
-
-				Behavior on x {
-					NumberAnimation { duration: 120 }
-				}
-			}
-
-			MouseArea {
-				anchors.fill: parent
-				onClicked: {
-					if (network.tab === 0) Networking.wifiEnabled = !Networking.wifiEnabled
-					else if (network.btAdapter) network.btAdapter.enabled = !network.btAdapter.enabled
-				}
+			label: network.tab === 0 ? "Wi-Fi" : "Bluetooth"
+			onToggled: {
+				if (network.tab === 0) Networking.wifiEnabled = !Networking.wifiEnabled
+				else if (network.btAdapter) network.btAdapter.enabled = !network.btAdapter.enabled
 			}
 		}
 	}
 
-	// ---- tabs ---------------------------------------------------------------
-
-	Row {
+	SegmentedControl {
+		id: tabs
 		width: network.innerWidth
-		height: 26
-		spacing: 6
-
-		Repeater {
-			model: ["Wi-Fi", "Bluetooth"]
-
-			delegate: Rectangle {
-				id: tabButton
-				required property int index
-				required property var modelData
-
-				width: 84
-				height: 26
-				radius: 13
-				color: network.tab === index ? network.theme.accent : network.theme.buttonBg
-
-				Text {
-					anchors.centerIn: parent
-					text: tabButton.modelData
-					color: network.tab === tabButton.index ? "#11111b" : network.theme.text
-					font.pixelSize: 11
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					onClicked: network.tab = tabButton.index
-				}
-			}
-		}
+		model: ["Wi-Fi", "Bluetooth"]
+		currentIndex: network.tab
+		onSelected: index => network.tab = index
 	}
 
 	// ---- content ------------------------------------------------------------
 
 	Item {
 		width: network.innerWidth
-		height: network.innerHeight - 30 - 26 - 20
+		height: network.innerHeight - header.height - tabs.height - network.contentSpacing * 2
 
 		// ================= wifi =================
-		Column {
+		ColumnLayout {
 			id: wifiPage
 			anchors.fill: parent
-			spacing: 10
+			spacing: Theme.space2
 			visible: network.tab === 0
 
 			Rectangle {
 				id: connectedCard
-				width: parent.width
-				height: 56
-				radius: 10
-				color: network.theme.inputBg
+				Layout.fillWidth: true
+				Layout.preferredHeight: 56
+				radius: Theme.radiusLg
+				color: Theme.layer1
+				border.width: 1
+				border.color: Theme.borderMuted
 				visible: network.connectedNetwork !== null
 
 				Column {
 					anchors.left: parent.left
-					anchors.leftMargin: 12
+					anchors.leftMargin: Theme.space3
 					anchors.verticalCenter: parent.verticalCenter
-					spacing: 2
+					spacing: Theme.spaceHalf
 
 					Text {
 						text: network.connectedNetwork ? network.connectedNetwork.name : ""
-						color: network.theme.text
-						font.pixelSize: 14
-						font.bold: true
+						color: Theme.textBase
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeLarge
+						font.weight: Theme.fontWeightMedium
 					}
 
 					Text {
 						text: network.wifiDevice && network.wifiDevice.connected ? "Connected" : "Connecting…"
-						color: network.theme.accent
-						font.pixelSize: 11
+						color: Theme.textAccent
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeCaption
 					}
 				}
 
-				Rectangle {
+				Button {
 					anchors.right: parent.right
-					anchors.rightMargin: 10
+					anchors.rightMargin: Theme.space2Half
 					anchors.verticalCenter: parent.verticalCenter
-					width: 82
-					height: 26
-					radius: 13
-					color: network.theme.buttonBg
-
-					Text {
-						anchors.centerIn: parent
-						text: "Disconnect"
-						color: network.theme.text
-						font.pixelSize: 11
-					}
-
-					MouseArea {
-						anchors.fill: parent
-						onClicked: if (network.connectedNetwork) network.connectedNetwork.disconnect()
-					}
+					text: "Disconnect"
+					compact: true
+					onClicked: if (network.connectedNetwork) network.connectedNetwork.disconnect()
 				}
 			}
 
-			Text {
-				text: "AVAILABLE NETWORKS"
-				color: network.theme.dim
-				font.pixelSize: 10
-				font.letterSpacing: 1
-			}
+			SectionLabel { text: "Available networks" }
 
 			ListView {
 				id: wifiList
-				width: wifiPage.width
-				height: wifiPage.height
-					- (network.connectedNetwork !== null ? 56 + 10 : 0)
-					- 18 - 10
-					- (network.wiredDevice !== null ? 30 + 10 : 0)
-					- (network.pendingNetwork !== null ? 40 + 10 : 0)
-					- (network.error.length > 0 ? 16 + 10 : 0)
+				Layout.fillWidth: true
+				Layout.fillHeight: true
 
 				model: network.networks
 				clip: true
 				spacing: 2
+				boundsBehavior: Flickable.StopAtBounds
 
 				Keys.onPressed: event => {
 					if (event.key === Qt.Key_Up) {
@@ -333,15 +254,14 @@ Popup {
 					}
 				}
 
-				delegate: Rectangle {
+				delegate: ListRow {
 					id: entry
 					required property int index
 					required property var modelData
 
 					width: wifiList.width
-					height: 40
-					radius: 8
-					color: (index === wifiList.currentIndex || hover.containsMouse) ? network.theme.buttonBg : "transparent"
+					height: Theme.rowHeightCompact
+					selected: index === wifiList.currentIndex
 
 					Connections {
 						target: entry.modelData
@@ -354,201 +274,178 @@ Popup {
 					Text {
 						id: signalBars
 						anchors.left: parent.left
-						anchors.leftMargin: 10
 						anchors.verticalCenter: parent.verticalCenter
-						width: 42
+						width: 36
 						text: network.signalGlyph(entry.modelData.signalStrength)
-						font.family: "JetBrains Mono"
-						font.pixelSize: 11
-						color: entry.modelData.connected ? network.theme.accent : network.theme.dim
+						font.family: Theme.fontMono
+						font.pixelSize: Theme.fontSizeCaption
+						color: entry.modelData.connected ? Theme.textAccent : Theme.textFaint
 					}
 
 					Text {
 						anchors.left: signalBars.right
-						anchors.leftMargin: 4
+						anchors.leftMargin: Theme.space1
 						anchors.right: lockGlyph.left
-						anchors.rightMargin: 8
+						anchors.rightMargin: Theme.space2
 						anchors.verticalCenter: parent.verticalCenter
 						text: entry.modelData.name || "(hidden)"
-						color: network.theme.text
-						font.pixelSize: 14
 						elide: Text.ElideRight
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeLarge
+						color: Theme.textBase
 					}
 
 					Text {
 						id: lockGlyph
 						anchors.right: statusText.left
-						anchors.rightMargin: 8
+						anchors.rightMargin: Theme.space2
 						anchors.verticalCenter: parent.verticalCenter
 						visible: entry.modelData.security !== WifiSecurityType.Open
 						text: "\uf023"
-						font.family: "0xProto Nerd Font Mono"
+						font.family: Theme.fontIcon
 						font.pixelSize: 10
-						color: network.theme.dim
+						color: Theme.iconFaint
 					}
 
 					Text {
 						id: statusText
 						anchors.right: parent.right
-						anchors.rightMargin: 12
 						anchors.verticalCenter: parent.verticalCenter
 						text: network.statusLabel(entry.modelData)
-						color: entry.modelData.connected ? network.theme.accent : network.theme.dim
-						font.pixelSize: 11
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeCaption
+						color: entry.modelData.connected ? Theme.textAccent : Theme.textFaint
 					}
 
 					MouseArea {
-						id: hover
 						anchors.fill: parent
 						hoverEnabled: true
+						cursorShape: Qt.PointingHandCursor
 						onEntered: wifiList.currentIndex = entry.index
 						onClicked: network.activate(entry.modelData)
 					}
 				}
 
-				Text {
+				EmptyState {
 					anchors.centerIn: parent
+					width: wifiList.width
+					glyph: "\uf1eb"
+					message: network.wifiDevice ? "No networks found" : "No Wi-Fi device"
 					visible: network.networks.length === 0
-					text: network.wifiDevice ? "No networks found" : "No wifi device"
-					color: network.theme.dim
-					font.pixelSize: 14
 				}
 			}
 
 			Rectangle {
 				id: wiredRow
-				width: parent.width
-				height: network.wiredDevice !== null ? 30 : 0
+				Layout.fillWidth: true
+				Layout.preferredHeight: 30
 				visible: network.wiredDevice !== null
 				color: "transparent"
 
 				Text {
 					anchors.left: parent.left
-					anchors.leftMargin: 10
+					anchors.leftMargin: Theme.space2Half
 					anchors.verticalCenter: parent.verticalCenter
 					text: "\uf6ff  Wired"
-					font.family: "0xProto Nerd Font Mono"
-					color: network.theme.text
-					font.pixelSize: 12
+					font.family: Theme.fontIcon
+					color: Theme.textBase
+					font.pixelSize: Theme.fontSizeBody
 				}
 
 				Text {
 					anchors.right: parent.right
-					anchors.rightMargin: 12
+					anchors.rightMargin: Theme.space3
 					anchors.verticalCenter: parent.verticalCenter
 					text: network.wiredDevice && network.wiredDevice.connected ? "Connected" : "Disconnected"
-					color: network.wiredDevice && network.wiredDevice.connected ? network.theme.accent : network.theme.dim
-					font.pixelSize: 11
+					color: network.wiredDevice && network.wiredDevice.connected ? Theme.textAccent : Theme.textFaint
+					font.family: Theme.fontUi
+					font.pixelSize: Theme.fontSizeCaption
 				}
 			}
 
-			Rectangle {
-				id: passwordBox
-				width: parent.width
-				height: 40
-				radius: 8
-				color: network.theme.inputBg
-				border.color: password.activeFocus ? network.theme.accent : network.theme.border
-				border.width: 1
+			TextField {
+				id: password
+				Layout.fillWidth: true
 				visible: network.pendingNetwork !== null
+				placeholder: "Password for " + (network.pendingNetwork ? network.pendingNetwork.name : "")
+				leadingGlyph: "\uf023"
+				echoMode: TextInput.Password
+				onAccepted: network.submitPassword()
 
-				TextInput {
-					id: password
-					anchors.fill: parent
-					anchors.leftMargin: 10
-					anchors.rightMargin: 10
-					verticalAlignment: TextInput.AlignVCenter
-					echoMode: TextInput.Password
-					color: network.theme.text
-					font.pixelSize: 14
-					selectionColor: network.theme.accent
-
-					Keys.onPressed: event => {
-						if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-							network.submitPassword();
-							event.accepted = true;
-						} else if (event.key === Qt.Key_Escape) {
-							network.pendingNetwork = null;
-							wifiList.forceActiveFocus();
-							event.accepted = true;
-						}
+				Keys.onPressed: event => {
+					if (event.key === Qt.Key_Escape) {
+						network.pendingNetwork = null;
+						wifiList.forceActiveFocus();
+						event.accepted = true;
 					}
-				}
-
-				Text {
-					anchors.fill: parent
-					anchors.leftMargin: 10
-					verticalAlignment: Text.AlignVCenter
-					visible: password.text.length === 0
-					text: "Password for " + (network.pendingNetwork ? network.pendingNetwork.name : "")
-					color: network.theme.dim
-					font.pixelSize: 14
 				}
 			}
 
 			Text {
 				id: errorText
-				width: parent.width
+				Layout.fillWidth: true
 				text: network.error
 				visible: text.length > 0
-				color: "#f7768e"
-				font.pixelSize: 12
+				color: Theme.danger
+				font.family: Theme.fontUi
+				font.pixelSize: Theme.fontSizeBody
+				wrapMode: Text.Wrap
 			}
 		}
 
 		// ================= bluetooth =================
-		Column {
+		ColumnLayout {
 			id: btPage
 			anchors.fill: parent
-			spacing: 10
+			spacing: Theme.space2
 			visible: network.tab === 1
 
 			Rectangle {
 				id: btAdapterCard
-				width: parent.width
-				height: 56
-				radius: 10
-				color: network.theme.inputBg
+				Layout.fillWidth: true
+				Layout.preferredHeight: 56
+				radius: Theme.radiusLg
+				color: Theme.layer1
+				border.width: 1
+				border.color: Theme.borderMuted
 				visible: network.btAdapter !== null
 
 				Column {
 					anchors.left: parent.left
-					anchors.leftMargin: 12
+					anchors.leftMargin: Theme.space3
 					anchors.verticalCenter: parent.verticalCenter
-					spacing: 2
+					spacing: Theme.spaceHalf
 
 					Text {
 						text: network.btAdapter ? (network.btAdapter.name || "Bluetooth adapter") : ""
-						color: network.theme.text
-						font.pixelSize: 14
-						font.bold: true
+						color: Theme.textBase
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeLarge
+						font.weight: Theme.fontWeightMedium
 					}
 
 					Text {
 						text: network.btAdapter && network.btAdapter.enabled
 							? (network.btAdapter.discovering ? "Discovering devices…" : "On")
 							: "Off"
-						color: network.btAdapter && network.btAdapter.enabled ? network.theme.accent : network.theme.dim
-						font.pixelSize: 11
+						color: network.btAdapter && network.btAdapter.enabled ? Theme.textAccent : Theme.textFaint
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeCaption
 					}
 				}
 			}
 
-			Text {
-				text: "DEVICES"
-				color: network.theme.dim
-				font.pixelSize: 10
-				font.letterSpacing: 1
-			}
+			SectionLabel { text: "Devices" }
 
 			ListView {
 				id: btList
-				width: btPage.width
-				height: btPage.height - (network.btAdapter !== null ? 56 + 10 : 0) - 18 - 10
+				Layout.fillWidth: true
+				Layout.fillHeight: true
 
 				model: network.btDevices
 				clip: true
 				spacing: 2
+				boundsBehavior: Flickable.StopAtBounds
 
 				Keys.onPressed: event => {
 					if (event.key === Qt.Key_Up) {
@@ -566,44 +463,42 @@ Popup {
 					}
 				}
 
-				delegate: Rectangle {
+				delegate: ListRow {
 					id: btEntry
 					required property int index
 					required property var modelData
 
 					width: btList.width
-					height: 40
-					radius: 8
-					color: (index === btList.currentIndex || btHover.containsMouse) ? network.theme.buttonBg : "transparent"
+					height: Theme.rowHeightCompact
+					selected: index === btList.currentIndex
 
 					Text {
 						id: btGlyph
 						anchors.left: parent.left
-						anchors.leftMargin: 10
 						anchors.verticalCenter: parent.verticalCenter
 						width: 20
 						text: "\uf293"
-						font.family: "0xProto Nerd Font Mono"
-						font.pixelSize: 14
-						color: btEntry.modelData.connected ? network.theme.accent : network.theme.dim
+						font.family: Theme.fontIcon
+						font.pixelSize: Theme.fontSizeLarge
+						color: btEntry.modelData.connected ? Theme.textAccent : Theme.iconFaint
 					}
 
 					Text {
 						anchors.left: btGlyph.right
-						anchors.leftMargin: 6
+						anchors.leftMargin: Theme.space1Half
 						anchors.right: btStatus.left
-						anchors.rightMargin: 8
+						anchors.rightMargin: Theme.space2
 						anchors.verticalCenter: parent.verticalCenter
 						text: btEntry.modelData.name || "Unknown device"
-						color: network.theme.text
-						font.pixelSize: 14
 						elide: Text.ElideRight
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeLarge
+						color: Theme.textBase
 					}
 
 					Text {
 						id: btStatus
 						anchors.right: parent.right
-						anchors.rightMargin: 12
 						anchors.verticalCenter: parent.verticalCenter
 						text: {
 							if (btEntry.modelData.pairing) return "Pairing…"
@@ -613,25 +508,26 @@ Popup {
 							if (btEntry.modelData.paired) return "Paired"
 							return ""
 						}
-						color: btEntry.modelData.connected ? network.theme.accent : network.theme.dim
-						font.pixelSize: 11
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeCaption
+						color: btEntry.modelData.connected ? Theme.textAccent : Theme.textFaint
 					}
 
 					MouseArea {
-						id: btHover
 						anchors.fill: parent
 						hoverEnabled: true
+						cursorShape: Qt.PointingHandCursor
 						onEntered: btList.currentIndex = btEntry.index
 						onClicked: network.activateBt(btEntry.modelData)
 					}
 				}
 
-				Text {
+				EmptyState {
 					anchors.centerIn: parent
+					width: btList.width
+					glyph: "\uf293"
+					message: network.btAdapter ? "No devices found" : "No Bluetooth adapter"
 					visible: network.btDevices.length === 0
-					text: network.btAdapter ? "No devices found" : "No bluetooth adapter"
-					color: network.theme.dim
-					font.pixelSize: 14
 				}
 			}
 		}
