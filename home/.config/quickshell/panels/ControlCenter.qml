@@ -10,10 +10,10 @@ import "../components"
 
 Panel {
 	id: controlCenter
-	cardWidth: 420
-	cardHeight: 580
+	cardWidth: 380
+	cardHeight: 520
 	padding: Theme.space4
-	contentSpacing: 0
+	contentSpacing: Theme.space2
 
 	property bool dnd: false
 
@@ -46,7 +46,7 @@ Panel {
 
 	readonly property var btAdapter: Bluetooth.defaultAdapter
 
-	readonly property var btConnectedCount: {
+	readonly property int btConnectedCount: {
 		if (!controlCenter.btAdapter) return 0
 		const list = controlCenter.btAdapter.devices.values
 		let n = 0
@@ -72,6 +72,7 @@ Panel {
 	property date now: new Date()
 
 	readonly property var battery: UPower.displayDevice
+	readonly property real batteryLevel: battery ? battery.percentage : -1
 
 	Timer {
 		interval: 1000
@@ -125,10 +126,6 @@ Panel {
 		}
 	}
 
-	function toggleLidInhibit() {
-		lidToggle.running = true
-	}
-
 	Process {
 		id: ppCheck
 		command: ["busctl", "get-property", "org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
@@ -158,290 +155,282 @@ Panel {
 		brightSet.running = true
 	}
 
-	// ---- content ------------------------------------------------------------
+	// ---- header -------------------------------------------------------------
 
-	Flickable {
-		width: controlCenter.innerWidth
-		height: controlCenter.innerHeight
-		contentHeight: layout.implicitHeight
-		clip: true
-		boundsBehavior: Flickable.StopAtBounds
+	Item {
+		width: parent.width
+		height: 46
 
-		ColumnLayout {
-			id: layout
-			width: parent.width
-			spacing: Theme.space2Half
+		Column {
+			anchors.left: parent.left
+			anchors.verticalCenter: parent.verticalCenter
+			spacing: 1
 
-			// Clock and battery.
-			RowLayout {
-				Layout.fillWidth: true
-				spacing: Theme.space2
+			Text {
+				text: {
+					const h = controlCenter.now.getHours().toString().padStart(2, "0")
+					const m = controlCenter.now.getMinutes().toString().padStart(2, "0")
+					return h + ":" + m
+				}
+				color: Theme.textBase
+				font.family: Theme.fontMono
+				font.weight: Font.Medium
+				font.pixelSize: Theme.fontSizeClock
+			}
 
-				ColumnLayout {
-					spacing: 2
+			Text {
+				text: controlCenter.now.toLocaleDateString(Qt.locale(), "dddd, d MMMM")
+				color: Theme.textMuted
+				font.family: Theme.fontUi
+				font.pixelSize: Theme.fontSizeCaption
+			}
+		}
 
-					Text {
-						text: {
-							const h = controlCenter.now.getHours().toString().padStart(2, "0")
-							const m = controlCenter.now.getMinutes().toString().padStart(2, "0")
-							return h + ":" + m
-						}
-						color: Theme.textBase
-						font.family: Theme.fontMono
-						font.weight: Font.Light
-						font.pixelSize: Theme.fontSizeClock
-					}
+		Column {
+			anchors.right: parent.right
+			anchors.verticalCenter: parent.verticalCenter
+			spacing: 4
 
-					Text {
-						text: controlCenter.now.toLocaleDateString(Qt.locale(), "dddd, d MMMM")
-						color: Theme.textMuted
-						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeBody
-					}
+			Row {
+				anchors.right: parent.right
+				spacing: Theme.space1
+
+				Text {
+					text: controlCenter.batteryGlyph()
+					font.family: Theme.fontIcon
+					font.pixelSize: Theme.fontSizeCaption
+					color: Theme.iconMuted
 				}
 
-				Item { Layout.fillWidth: true }
-
-				RowLayout {
-					spacing: Theme.space1Half
-
-					Text {
-						text: controlCenter.batteryGlyph()
-						font.family: Theme.fontIcon
-						font.pixelSize: Theme.fontSizeLabel
-						color: Theme.iconBase
-					}
-
-					Text {
-						text: controlCenter.battery
-							? Math.round(controlCenter.battery.percentage * 100) + "%"
-							: "No battery"
-						color: Theme.textMuted
-						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeCaption
-					}
+				Text {
+					text: controlCenter.batteryLevel >= 0 ? Math.round(controlCenter.batteryLevel * 100) + "%" : "AC"
+					font.family: Theme.fontMono
+					font.pixelSize: Theme.fontSizeCaption
+					color: Theme.textMuted
 				}
 			}
 
-			// Power profile.
-			SegmentedControl {
-				Layout.fillWidth: true
-				Layout.preferredHeight: Theme.controlHeight
-
-				model: ["Power saver", "Balanced", "Performance"]
-				currentIndex: !controlCenter.ppAvailable ? 1
-					: PowerProfiles.profile === PowerProfile.PowerSaver ? 0
-					: PowerProfiles.profile === PowerProfile.Performance ? 2
-					: 1
-				opacity: controlCenter.ppAvailable ? 1 : 0.5
-
-				onSelected: index => {
-					if (!controlCenter.ppAvailable) return
-					PowerProfiles.profile = index === 0 ? PowerProfile.PowerSaver
-						: index === 2 ? PowerProfile.Performance
-						: PowerProfile.Balanced
-				}
-			}
-
-			// Lid switch.
 			Rectangle {
-				Layout.fillWidth: true
-				Layout.preferredHeight: 36
-				radius: Theme.radiusMd
-				color: Theme.layer1
-				border.width: 1
-				border.color: controlCenter.lidKeepActive ? Theme.borderStrong : Theme.borderMuted
+				anchors.right: parent.right
+				width: 44
+				height: 3
+				radius: 1.5
+				color: Theme.layer3
 
-				Row {
-					anchors.left: parent.left
-					anchors.leftMargin: Theme.space3
-					anchors.verticalCenter: parent.verticalCenter
-					spacing: Theme.space2
-
-					Text {
-						anchors.verticalCenter: parent.verticalCenter
-						text: "\uf109"
-						font.family: Theme.fontIcon
-						font.pixelSize: Theme.fontSizeLabel
-						color: Theme.iconBase
-					}
-
-					Text {
-						anchors.verticalCenter: parent.verticalCenter
-						text: "Keep running with lid closed"
-						color: Theme.textBase
-						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeBody
-					}
-				}
-
-				Text {
-					anchors.right: parent.right
-					anchors.rightMargin: Theme.space3
-					anchors.verticalCenter: parent.verticalCenter
-					text: controlCenter.lidKeepActive ? "On" : "Off"
-					color: controlCenter.lidKeepActive ? Theme.textAccent : Theme.textFaint
-					font.family: Theme.fontUi
-					font.pixelSize: Theme.fontSizeCaption
-				}
-
-				MouseArea {
-					anchors.fill: parent
-					hoverEnabled: true
-					cursorShape: Qt.PointingHandCursor
-					onClicked: controlCenter.toggleLidInhibit()
+				Rectangle {
+					width: parent.width * Math.max(0, Math.min(1, controlCenter.batteryLevel))
+					height: parent.height
+					radius: 1.5
+					color: controlCenter.batteryLevel < 0.15 ? Theme.danger : Theme.textBase
 				}
 			}
+		}
+	}
 
-			// Quick tiles.
-			GridLayout {
-				Layout.fillWidth: true
-				columns: 2
-				columnSpacing: Theme.space2Half
-				rowSpacing: Theme.space2Half
+	Rectangle { width: parent.width; height: 1; color: Theme.borderMuted }
 
-				QuickTile {
-					Layout.fillWidth: true
-					Layout.preferredHeight: 64
-					title: "Wi-Fi"
-					glyph: "\uf1eb"
-					active: Networking.wifiEnabled
-					subtitle: Networking.wifiEnabled ? (controlCenter.connectedSsid || "On") : "Off"
-					onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-				}
+	// ---- connectivity -------------------------------------------------------
 
-				QuickTile {
-					Layout.fillWidth: true
-					Layout.preferredHeight: 64
-					title: "Bluetooth"
-					glyph: "\uf293"
-					active: controlCenter.btAdapter && controlCenter.btAdapter.enabled
-					subtitle: controlCenter.btAdapter && controlCenter.btAdapter.enabled
-						? (controlCenter.btConnectedCount > 0 ? controlCenter.btConnectedCount + " connected" : "On")
-						: "Off"
-					onClicked: if (controlCenter.btAdapter) controlCenter.btAdapter.enabled = !controlCenter.btAdapter.enabled
-				}
+	Column {
+		width: parent.width
+		spacing: 0
 
-				QuickTile {
-					Layout.fillWidth: true
-					Layout.preferredHeight: 64
-					title: "Do not disturb"
-					glyph: "\uf0f3"
-					active: controlCenter.dnd
-					subtitle: controlCenter.dnd ? "On" : "Off"
-					onClicked: controlCenter.dndToggled()
-				}
+		ToggleRow {
+			width: parent.width
+			label: "Wi-Fi"
+			detail: Networking.wifiEnabled ? (controlCenter.connectedSsid || "On") : "Off"
+			checked: Networking.wifiEnabled
+			onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
+		}
 
-				QuickTile {
-					Layout.fillWidth: true
-					Layout.preferredHeight: 64
-					title: "Network"
-					glyph: "\uf0ac"
-					subtitle: "Wi-Fi & Bluetooth →"
-					onClicked: controlCenter.networkRequested()
-				}
+		ToggleRow {
+			width: parent.width
+			label: "Bluetooth"
+			detail: controlCenter.btAdapter && controlCenter.btAdapter.enabled
+				? (controlCenter.btConnectedCount > 0 ? controlCenter.btConnectedCount + " connected" : "On")
+				: "Off"
+			checked: controlCenter.btAdapter && controlCenter.btAdapter.enabled
+			onToggled: if (controlCenter.btAdapter) controlCenter.btAdapter.enabled = !controlCenter.btAdapter.enabled
+		}
+
+		ToggleRow {
+			width: parent.width
+			label: "Do not disturb"
+			detail: controlCenter.dnd ? "On" : "Off"
+			checked: controlCenter.dnd
+			onToggled: controlCenter.dndToggled()
+		}
+	}
+
+	Rectangle { width: parent.width; height: 1; color: Theme.borderMuted }
+
+	// ---- volume -------------------------------------------------------------
+
+	Column {
+		width: parent.width
+		spacing: Theme.space1
+
+		Item {
+			width: parent.width
+			height: 20
+
+			Text {
+				anchors.left: parent.left
+				anchors.verticalCenter: parent.verticalCenter
+				text: "Volume"
+				font.family: Theme.fontUi
+				font.pixelSize: Theme.fontSizeBody
+				color: Theme.textMuted
 			}
 
-			// Volume.
-			RowLayout {
-				Layout.fillWidth: true
-				spacing: Theme.space2
-
-				Text {
-					text: controlCenter.muted ? "\uf026" : "\uf028"
-					font.family: Theme.fontIcon
-					font.pixelSize: Theme.fontSizeLabel
-					color: Theme.iconBase
-				}
-
-				SectionLabel { text: "Volume" }
-
-				Item { Layout.fillWidth: true }
-
-				Text {
-					text: Math.round(controlCenter.volume * 100) + "%"
-					color: Theme.textMuted
-					font.family: Theme.fontMono
-					font.pixelSize: Theme.fontSizeCaption
-				}
-
-				IconButton {
-					size: 24
-					glyph: "\uf131"
-					label: controlCenter.muted ? "Unmute" : "Mute"
-					onClicked: if (controlCenter.sinkAudio) controlCenter.sinkAudio.muted = !controlCenter.sinkAudio.muted
-				}
+			Text {
+				anchors.right: muteButton.left
+				anchors.rightMargin: Theme.space2
+				anchors.verticalCenter: parent.verticalCenter
+				text: Math.round(controlCenter.volume * 100) + "%"
+				font.family: Theme.fontMono
+				font.pixelSize: Theme.fontSizeCaption
+				color: Theme.textBase
 			}
 
-			Slider {
-				Layout.fillWidth: true
-				value: controlCenter.volume
-				onMoved: v => { if (controlCenter.sinkAudio) controlCenter.sinkAudio.volume = v }
+			IconButton {
+				id: muteButton
+				anchors.right: parent.right
+				anchors.verticalCenter: parent.verticalCenter
+				size: 20
+				glyph: controlCenter.muted ? "\uf026" : "\uf028"
+				label: controlCenter.muted ? "Unmute" : "Mute"
+				onClicked: if (controlCenter.sinkAudio) controlCenter.sinkAudio.muted = !controlCenter.sinkAudio.muted
+			}
+		}
+
+		Slider {
+			width: parent.width
+			value: controlCenter.volume
+			onMoved: v => { if (controlCenter.sinkAudio) controlCenter.sinkAudio.volume = v }
+		}
+	}
+
+	// ---- brightness ---------------------------------------------------------
+
+	Column {
+		width: parent.width
+		spacing: Theme.space1
+
+		Item {
+			width: parent.width
+			height: 20
+
+			Text {
+				anchors.left: parent.left
+				anchors.verticalCenter: parent.verticalCenter
+				text: "Brightness"
+				font.family: Theme.fontUi
+				font.pixelSize: Theme.fontSizeBody
+				color: Theme.textMuted
 			}
 
-			// Brightness.
-			RowLayout {
-				Layout.fillWidth: true
-				spacing: Theme.space2
-
-				Text {
-					text: "\uf185"
-					font.family: Theme.fontIcon
-					font.pixelSize: Theme.fontSizeLabel
-					color: Theme.iconBase
-				}
-
-				SectionLabel { text: "Brightness" }
-
-				Item { Layout.fillWidth: true }
-
-				Text {
-					text: controlCenter.brightnessPct + "%"
-					color: Theme.textMuted
-					font.family: Theme.fontMono
-					font.pixelSize: Theme.fontSizeCaption
-				}
-
-				IconButton {
-					size: 24
-					glyph: "\uf068"
-					label: "Dim"
-					onClicked: controlCenter.applyBrightness(controlCenter.brightnessPct - 5)
-				}
-
-				IconButton {
-					size: 24
-					glyph: "\uf067"
-					label: "Brighten"
-					onClicked: controlCenter.applyBrightness(controlCenter.brightnessPct + 5)
-				}
+			Text {
+				anchors.right: dimButton.left
+				anchors.rightMargin: Theme.space2
+				anchors.verticalCenter: parent.verticalCenter
+				text: controlCenter.brightnessPct + "%"
+				font.family: Theme.fontMono
+				font.pixelSize: Theme.fontSizeCaption
+				color: Theme.textBase
 			}
 
-			Slider {
-				Layout.fillWidth: true
-				value: controlCenter.brightnessPct / 100
-				onMoved: v => controlCenter.brightnessPct = Math.round(v * 100)
-				onCommitted: v => controlCenter.applyBrightness(v * 100)
+			IconButton {
+				id: dimButton
+				anchors.right: brightButton.left
+				anchors.rightMargin: Theme.space1
+				anchors.verticalCenter: parent.verticalCenter
+				size: 20
+				glyph: "\uf068"
+				label: "Dim"
+				onClicked: controlCenter.applyBrightness(controlCenter.brightnessPct - 5)
 			}
 
-			Item { Layout.preferredHeight: Theme.space1 }
-
-			// Shortcuts.
-			Item {
-				Layout.fillWidth: true
-				Layout.preferredHeight: 36
-
-				Row {
-					anchors.centerIn: parent
-					spacing: Theme.space2
-
-					IconButton { size: 36; glyph: "\uf009"; label: "App launcher"; onClicked: controlCenter.launcherRequested() }
-					IconButton { size: 36; glyph: "\uf0ea"; label: "Clipboard"; onClicked: controlCenter.clipboardRequested() }
-					IconButton { size: 36; glyph: "\uf0f3"; label: "Notifications"; onClicked: controlCenter.notificationsRequested() }
-					IconButton { size: 36; glyph: "\uf023"; label: "Lock"; onClicked: controlCenter.lockRequested() }
-					IconButton { size: 36; glyph: "\uf011"; label: "Session menu"; onClicked: controlCenter.sessionRequested() }
-				}
+			IconButton {
+				id: brightButton
+				anchors.right: parent.right
+				anchors.verticalCenter: parent.verticalCenter
+				size: 20
+				glyph: "\uf067"
+				label: "Brighten"
+				onClicked: controlCenter.applyBrightness(controlCenter.brightnessPct + 5)
 			}
+		}
+
+		Slider {
+			width: parent.width
+			value: controlCenter.brightnessPct / 100
+			onMoved: v => controlCenter.brightnessPct = Math.round(v * 100)
+			onCommitted: v => controlCenter.applyBrightness(v * 100)
+		}
+	}
+
+	Rectangle { width: parent.width; height: 1; color: Theme.borderMuted }
+
+	// ---- power --------------------------------------------------------------
+
+	Column {
+		width: parent.width
+		spacing: Theme.space1
+
+		Row {
+			width: parent.width
+
+			SectionLabel {
+				anchors.verticalCenter: parent.verticalCenter
+				text: "Power profile"
+			}
+		}
+
+		SegmentedControl {
+			width: parent.width
+			opacity: controlCenter.ppAvailable ? 1 : 0.5
+
+			model: ["Power saver", "Balanced", "Performance"]
+			currentIndex: !controlCenter.ppAvailable ? 1
+				: PowerProfiles.profile === PowerProfile.PowerSaver ? 0
+				: PowerProfiles.profile === PowerProfile.Performance ? 2
+				: 1
+
+			onSelected: index => {
+				if (!controlCenter.ppAvailable) return
+				PowerProfiles.profile = index === 0 ? PowerProfile.PowerSaver
+					: index === 2 ? PowerProfile.Performance
+					: PowerProfile.Balanced
+			}
+		}
+
+		ToggleRow {
+			width: parent.width
+			label: "Keep awake with lid closed"
+			detail: controlCenter.lidKeepActive ? "On" : "Off"
+			checked: controlCenter.lidKeepActive
+			onToggled: lidToggle.running = true
+		}
+	}
+
+	Rectangle { width: parent.width; height: 1; color: Theme.borderMuted }
+
+	// ---- shortcuts ----------------------------------------------------------
+
+	Item {
+		width: parent.width
+		height: 32
+
+		Row {
+			anchors.centerIn: parent
+			spacing: Theme.space2
+
+			IconButton { size: 28; glyph: "\uf009"; label: "App launcher"; onClicked: controlCenter.launcherRequested() }
+			IconButton { size: 28; glyph: "\uf0ea"; label: "Clipboard"; onClicked: controlCenter.clipboardRequested() }
+			IconButton { size: 28; glyph: "\uf0f3"; label: "Notifications"; onClicked: controlCenter.notificationsRequested() }
+			IconButton { size: 28; glyph: "\uf023"; label: "Lock"; onClicked: controlCenter.lockRequested() }
+			IconButton { size: 28; glyph: "\uf011"; label: "Session menu"; onClicked: controlCenter.sessionRequested() }
 		}
 	}
 }
