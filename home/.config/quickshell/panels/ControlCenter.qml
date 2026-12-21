@@ -61,6 +61,8 @@ Popup {
 
 	property real cpuPct: 0
 	property real memPct: 0
+	property real memUsedGb: 0
+	property real memTotalGb: 0
 	property int tempC: -1
 	property var prevCpu: null
 
@@ -283,7 +285,11 @@ Popup {
 					} else if (parts[0] === "mem") {
 						const memTotal = Number(parts[1])
 						const memAvail = Number(parts[2])
-						if (memTotal > 0) drawer.memPct = (memTotal - memAvail) / memTotal
+						if (memTotal > 0) {
+							drawer.memPct = (memTotal - memAvail) / memTotal
+							drawer.memTotalGb = memTotal / 1048576
+							drawer.memUsedGb = (memTotal - memAvail) / 1048576
+						}
 					} else if (parts[0] === "temp") {
 						const milli = Number(parts[1])
 						if (milli > 0) drawer.tempC = Math.round(milli / 1000)
@@ -320,7 +326,7 @@ Popup {
 		StatChip {
 			width: (drawer.innerWidth - 20) / 3
 			label: "MEMORY"
-			valueText: Math.round(drawer.memPct * 100) + "%"
+			valueText: drawer.memUsedGb.toFixed(1) + " / " + Math.round(drawer.memTotalGb) + " GB"
 			fraction: drawer.memPct
 			accent: drawer.theme.accent
 			trackColor: drawer.theme.buttonBg
