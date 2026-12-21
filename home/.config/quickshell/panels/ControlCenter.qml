@@ -269,8 +269,9 @@ Popup {
 				for (let i = 0; i < lines.length; i++) {
 					const parts = lines[i].trim().split(/\s+/)
 					if (parts[0] === "cpu") {
-						// Aggregate /proc/stat line: user nice system idle iowait irq softirq steal.
-						const vals = parts.slice(1).map(Number)
+						// Aggregate /proc/stat line: user nice system idle iowait irq softirq steal
+						// (guest fields beyond these repeat time already counted in user/nice).
+						const vals = parts.slice(1, 9).map(Number)
 						const idle = (vals[3] || 0) + (vals[4] || 0)
 						const total = vals.reduce((a, b) => a + (b || 0), 0)
 						if (drawer.prevCpu && total > drawer.prevCpu.total) {
