@@ -431,6 +431,7 @@ Panel {
 			IconButton { size: 28; glyph: "\uf0f3"; label: "Notifications"; onClicked: controlCenter.notificationsRequested() }
 			IconButton { size: 28; glyph: "\uf023"; label: "Lock"; onClicked: controlCenter.lockRequested() }
 			IconButton { size: 28; glyph: "\uf011"; label: "Session menu"; onClicked: controlCenter.sessionRequested() }
+			IconButton { size: 28; glyph: "\uf1eb"; label: "Network"; onClicked: controlCenter.networkRequested() }
 		}
 	}
 }

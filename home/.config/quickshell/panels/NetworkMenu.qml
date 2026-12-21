@@ -7,7 +7,7 @@ import "../components"
 
 Panel {
 	id: network
-	cardWidth: 460
+	cardWidth: 400
 	cardHeight: 560
 	contentSpacing: Theme.space2Half
 
@@ -145,10 +145,10 @@ Panel {
 	PanelHeader {
 		id: header
 		width: network.innerWidth
-		title: network.tab === 0 ? "Network" : "Bluetooth"
+		title: network.tab === 0 ? "Wi-Fi" : "Bluetooth"
 		subtitle: network.tab === 0
-			? (network.wifiDevice ? (network.connectedNetwork ? network.connectedNetwork.name : "Wi-Fi") : "No Wi-Fi device")
-			: (network.btAdapter ? (network.btAdapter.name || "Bluetooth") : "No adapter")
+			? (network.wifiDevice ? (network.connectedNetwork ? network.connectedNetwork.name : "Not connected") : "No Wi-Fi device")
+			: (network.btAdapter ? (network.btAdapter.name || "Adapter") : "No adapter")
 
 		Switch {
 			anchors.verticalCenter: parent.verticalCenter
@@ -163,12 +163,65 @@ Panel {
 		}
 	}
 
-	SegmentedControl {
+	// ---- tabs ---------------------------------------------------------------
+
+	Item {
 		id: tabs
 		width: network.innerWidth
-		model: ["Wi-Fi", "Bluetooth"]
-		currentIndex: network.tab
-		onSelected: index => network.tab = index
+		height: 30
+
+		Row {
+			anchors.fill: parent
+
+			Repeater {
+				model: ["Wi-Fi", "Bluetooth"]
+
+				delegate: Item {
+					id: tabButton
+					required property int index
+					required property var modelData
+
+					width: tabs.width / 2
+					height: tabs.height
+
+					Text {
+						anchors.centerIn: parent
+						text: tabButton.modelData
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeBody
+						font.weight: tabButton.index === network.tab ? Theme.fontWeightMedium : Theme.fontWeightRegular
+						color: tabButton.index === network.tab ? Theme.textBase : Theme.textMuted
+					}
+
+					MouseArea {
+						anchors.fill: parent
+						hoverEnabled: true
+						cursorShape: Qt.PointingHandCursor
+						onClicked: network.tab = tabButton.index
+					}
+				}
+			}
+		}
+
+		Rectangle {
+			y: parent.height - 2
+			width: parent.width / 2
+			height: 2
+			radius: 1
+			color: Theme.bgAccent
+			x: network.tab * parent.width / 2
+
+			Behavior on x {
+				NumberAnimation { duration: Theme.motionControl; easing.type: Theme.easeEmphasized }
+			}
+		}
+
+		Rectangle {
+			anchors.bottom: parent.bottom
+			width: parent.width
+			height: 1
+			color: Theme.borderMuted
+		}
 	}
 
 	// ---- content ------------------------------------------------------------
@@ -187,24 +240,22 @@ Panel {
 			Rectangle {
 				id: connectedCard
 				Layout.fillWidth: true
-				Layout.preferredHeight: 56
-				radius: Theme.radiusLg
-				color: Theme.layer1
-				border.width: 1
-				border.color: Theme.borderMuted
+				Layout.preferredHeight: 52
+				radius: Theme.radiusMd
+				color: Theme.layer2
 				visible: network.connectedNetwork !== null
 
 				Column {
 					anchors.left: parent.left
-					anchors.leftMargin: Theme.space3
+					anchors.leftMargin: Theme.space2Half
 					anchors.verticalCenter: parent.verticalCenter
-					spacing: Theme.spaceHalf
+					spacing: 1
 
 					Text {
 						text: network.connectedNetwork ? network.connectedNetwork.name : ""
 						color: Theme.textBase
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeLarge
+						font.pixelSize: Theme.fontSizeLabel
 						font.weight: Theme.fontWeightMedium
 					}
 
@@ -216,12 +267,13 @@ Panel {
 					}
 				}
 
-				Button {
+				IconButton {
 					anchors.right: parent.right
-					anchors.rightMargin: Theme.space2Half
+					anchors.rightMargin: Theme.space1
 					anchors.verticalCenter: parent.verticalCenter
-					text: "Disconnect"
-					compact: true
+					size: 28
+					glyph: "\uf00d"
+					label: "Disconnect"
 					onClicked: if (network.connectedNetwork) network.connectedNetwork.disconnect()
 				}
 			}
@@ -235,7 +287,7 @@ Panel {
 
 				model: network.networks
 				clip: true
-				spacing: 2
+				spacing: 1
 				boundsBehavior: Flickable.StopAtBounds
 
 				Keys.onPressed: event => {
@@ -260,7 +312,7 @@ Panel {
 					required property var modelData
 
 					width: wifiList.width
-					height: Theme.rowHeightCompact
+					height: 36
 					selected: index === wifiList.currentIndex
 
 					Connections {
@@ -275,7 +327,7 @@ Panel {
 						id: signalBars
 						anchors.left: parent.left
 						anchors.verticalCenter: parent.verticalCenter
-						width: 36
+						width: 34
 						text: network.signalGlyph(entry.modelData.signalStrength)
 						font.family: Theme.fontMono
 						font.pixelSize: Theme.fontSizeCaption
@@ -291,7 +343,7 @@ Panel {
 						text: entry.modelData.name || "(hidden)"
 						elide: Text.ElideRight
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeLarge
+						font.pixelSize: Theme.fontSizeLabel
 						color: Theme.textBase
 					}
 
@@ -303,7 +355,7 @@ Panel {
 						visible: entry.modelData.security !== WifiSecurityType.Open
 						text: "\uf023"
 						font.family: Theme.fontIcon
-						font.pixelSize: 10
+						font.pixelSize: 9
 						color: Theme.iconFaint
 					}
 
@@ -335,16 +387,15 @@ Panel {
 				}
 			}
 
-			Rectangle {
+			Item {
 				id: wiredRow
 				Layout.fillWidth: true
-				Layout.preferredHeight: 30
+				Layout.preferredHeight: network.wiredDevice !== null ? 24 : 0
 				visible: network.wiredDevice !== null
-				color: "transparent"
 
 				Text {
 					anchors.left: parent.left
-					anchors.leftMargin: Theme.space2Half
+					anchors.leftMargin: Theme.space2
 					anchors.verticalCenter: parent.verticalCenter
 					text: "\uf6ff  Wired"
 					font.family: Theme.fontIcon
@@ -354,7 +405,7 @@ Panel {
 
 				Text {
 					anchors.right: parent.right
-					anchors.rightMargin: Theme.space3
+					anchors.rightMargin: Theme.space2
 					anchors.verticalCenter: parent.verticalCenter
 					text: network.wiredDevice && network.wiredDevice.connected ? "Connected" : "Disconnected"
 					color: network.wiredDevice && network.wiredDevice.connected ? Theme.textAccent : Theme.textFaint
@@ -388,7 +439,7 @@ Panel {
 				visible: text.length > 0
 				color: Theme.danger
 				font.family: Theme.fontUi
-				font.pixelSize: Theme.fontSizeBody
+				font.pixelSize: Theme.fontSizeCaption
 				wrapMode: Text.Wrap
 			}
 		}
@@ -403,24 +454,22 @@ Panel {
 			Rectangle {
 				id: btAdapterCard
 				Layout.fillWidth: true
-				Layout.preferredHeight: 56
-				radius: Theme.radiusLg
-				color: Theme.layer1
-				border.width: 1
-				border.color: Theme.borderMuted
+				Layout.preferredHeight: 52
+				radius: Theme.radiusMd
+				color: Theme.layer2
 				visible: network.btAdapter !== null
 
 				Column {
 					anchors.left: parent.left
-					anchors.leftMargin: Theme.space3
+					anchors.leftMargin: Theme.space2Half
 					anchors.verticalCenter: parent.verticalCenter
-					spacing: Theme.spaceHalf
+					spacing: 1
 
 					Text {
 						text: network.btAdapter ? (network.btAdapter.name || "Bluetooth adapter") : ""
 						color: Theme.textBase
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeLarge
+						font.pixelSize: Theme.fontSizeLabel
 						font.weight: Theme.fontWeightMedium
 					}
 
@@ -444,7 +493,7 @@ Panel {
 
 				model: network.btDevices
 				clip: true
-				spacing: 2
+				spacing: 1
 				boundsBehavior: Flickable.StopAtBounds
 
 				Keys.onPressed: event => {
@@ -469,30 +518,30 @@ Panel {
 					required property var modelData
 
 					width: btList.width
-					height: Theme.rowHeightCompact
+					height: 36
 					selected: index === btList.currentIndex
 
 					Text {
 						id: btGlyph
 						anchors.left: parent.left
 						anchors.verticalCenter: parent.verticalCenter
-						width: 20
+						width: 18
 						text: "\uf293"
 						font.family: Theme.fontIcon
-						font.pixelSize: Theme.fontSizeLarge
+						font.pixelSize: Theme.fontSizeLabel
 						color: btEntry.modelData.connected ? Theme.textAccent : Theme.iconFaint
 					}
 
 					Text {
 						anchors.left: btGlyph.right
-						anchors.leftMargin: Theme.space1Half
+						anchors.leftMargin: Theme.space1
 						anchors.right: btStatus.left
 						anchors.rightMargin: Theme.space2
 						anchors.verticalCenter: parent.verticalCenter
 						text: btEntry.modelData.name || "Unknown device"
 						elide: Text.ElideRight
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeLarge
+						font.pixelSize: Theme.fontSizeLabel
 						color: Theme.textBase
 					}
 
