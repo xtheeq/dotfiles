@@ -3,23 +3,23 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 
-// Shared base for the shell's overlays: a scrim, a centred card with elevation
-// and open/close motion, and a padded column for the panel's content.
+// Shared base for the shell's overlays: scrim, a floating popover surface with
+// elevation and open/close motion, and a padded column for the panel content.
 PanelWindow {
 	id: panel
 
 	property bool open: false
-	property int cardWidth: 560
-	property int cardHeight: 420
+	property int cardWidth: 380
+	property int cardHeight: 520
 	property int padding: Theme.space4
-	property int contentSpacing: Theme.space2Half
+	property int contentSpacing: Theme.space3
 
 	readonly property int innerWidth: card.width - padding * 2
 	readonly property int innerHeight: card.height - padding * 2
 
 	default property alias content: contentColumn.data
 
-	visible: open || scrim.opacity > 0
+	visible: open || card.opacity > 0
 
 	anchors {
 		top: true
@@ -54,7 +54,7 @@ PanelWindow {
 		opacity: panel.open ? 1 : 0
 
 		Behavior on opacity {
-			NumberAnimation { duration: Theme.motionOverlay; easing.type: Theme.easeStandard }
+			NumberAnimation { duration: Theme.motionControl; easing.type: Theme.easeStandard }
 		}
 
 		MouseArea {
@@ -63,12 +63,12 @@ PanelWindow {
 		}
 	}
 
-	// Elevation: a blurred shadow of the card's silhouette, drawn behind it.
+	// Elevation: the card's silhouette, blurred into a shadow behind it.
 	Rectangle {
 		id: shadowSource
 		anchors.fill: card
 		radius: card.radius
-		color: Theme.bgBase
+		color: Theme.layer1
 		visible: false
 	}
 
@@ -77,8 +77,8 @@ PanelWindow {
 		anchors.fill: shadowSource
 		shadowEnabled: true
 		shadowColor: Theme.shadow
-		shadowBlur: 0.9
-		shadowVerticalOffset: 12
+		shadowBlur: 0.85
+		shadowVerticalOffset: 10
 	}
 
 	Rectangle {
@@ -87,16 +87,17 @@ PanelWindow {
 		width: Math.min(parent.width - 80, panel.cardWidth)
 		height: Math.min(parent.height - 120, panel.cardHeight)
 		radius: Theme.radiusXl
-		color: Theme.bgBase
+		color: Theme.layer1
 		border.width: 1
 		border.color: Theme.borderMuted
 		clip: true
 
 		opacity: panel.open ? 1 : 0
-		scale: panel.open ? 1 : 0.98
+		scale: panel.open ? 1 : 0.97
+		transformOrigin: Item.Center
 
 		Behavior on opacity {
-			NumberAnimation { duration: Theme.motionOverlay; easing.type: Theme.easeStandard }
+			NumberAnimation { duration: Theme.motionControl; easing.type: Theme.easeStandard }
 		}
 		Behavior on scale {
 			NumberAnimation { duration: Theme.motionOverlay; easing.type: Theme.easeEmphasized }

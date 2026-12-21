@@ -19,8 +19,9 @@ Item {
 		Text {
 			text: header.title
 			font.family: Theme.fontUi
-			font.pixelSize: Theme.fontSizeTitle
+			font.pixelSize: Theme.fontSizeLarge
 			font.weight: Theme.fontWeightBold
+			font.letterSpacing: -0.1
 			color: Theme.textBase
 		}
 
