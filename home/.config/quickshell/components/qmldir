@@ -1,1 +1,14 @@
 singleton Theme 1.0 Theme.qml
+Button 1.0 Button.qml
+EmptyState 1.0 EmptyState.qml
+IconButton 1.0 IconButton.qml
+ListRow 1.0 ListRow.qml
+NotificationToasts 1.0 NotificationToasts.qml
+Panel 1.0 Panel.qml
+PanelHeader 1.0 PanelHeader.qml
+QuickTile 1.0 QuickTile.qml
+SectionLabel 1.0 SectionLabel.qml
+SegmentedControl 1.0 SegmentedControl.qml
+Slider 1.0 Slider.qml
+Switch 1.0 Switch.qml
+TextField 1.0 TextField.qml
