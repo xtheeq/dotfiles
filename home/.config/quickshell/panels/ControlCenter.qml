@@ -326,7 +326,9 @@ Popup {
 		StatChip {
 			width: (drawer.innerWidth - 20) / 3
 			label: "MEMORY"
-			valueText: drawer.memUsedGb.toFixed(1) + " / " + Math.round(drawer.memTotalGb) + " GB"
+			valueText: drawer.memUsedGb >= 1
+				? drawer.memUsedGb.toFixed(1) + " GB"
+				: Math.round(drawer.memUsedGb * 1024) + " MB"
 			fraction: drawer.memPct
 			accent: drawer.theme.accent
 			trackColor: drawer.theme.buttonBg
