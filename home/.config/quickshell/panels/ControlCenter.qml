@@ -211,6 +211,124 @@ Popup {
 		}
 	}
 
+	// ---- battery ------------------------------------------------------------
+
+	Row {
+		width: parent.width
+		spacing: 8
+
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			text: drawer.batteryGlyph()
+			font.family: "0xProto Nerd Font Mono"
+			font.pixelSize: 13
+			color: drawer.theme.text
+		}
+
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			text: drawer.battery
+				? Math.round(drawer.battery.percentage) + "% · " + UPowerDeviceState.toString(drawer.battery.state)
+				: "No battery"
+			color: drawer.theme.dim
+			font.pixelSize: 11
+		}
+	}
+
+	// ---- power profile ------------------------------------------------------
+
+	Rectangle {
+		width: parent.width
+		height: 32
+		radius: 10
+		color: drawer.theme.inputBg
+
+		Row {
+			anchors.fill: parent
+			anchors.margins: 3
+			spacing: 3
+
+			Repeater {
+				model: [
+					{ label: "Power saver", value: PowerProfile.PowerSaver },
+					{ label: "Balanced", value: PowerProfile.Balanced },
+					{ label: "Performance", value: PowerProfile.Performance }
+				]
+
+				delegate: Rectangle {
+					id: profileButton
+					required property var modelData
+
+					width: (parent.width - 6) / 3
+					height: parent.height
+					radius: 8
+					color: drawer.ppAvailable && PowerProfiles.profile === profileButton.modelData.value ? drawer.theme.accent : "transparent"
+
+					Text {
+						anchors.centerIn: parent
+						text: profileButton.modelData.label
+						font.pixelSize: 10
+						color: drawer.ppAvailable && PowerProfiles.profile === profileButton.modelData.value
+							? "#11111b"
+							: drawer.theme.text
+						opacity: drawer.ppAvailable ? 1 : 0.4
+					}
+
+					MouseArea {
+						anchors.fill: parent
+						enabled: drawer.ppAvailable
+						onClicked: PowerProfiles.profile = profileButton.modelData.value
+					}
+				}
+			}
+		}
+	}
+
+	// ---- lid switch ---------------------------------------------------------
+
+	Rectangle {
+		width: parent.width
+		height: 36
+		radius: 10
+		color: drawer.lidKeepActive ? drawer.theme.buttonBg : drawer.theme.inputBg
+		border.color: drawer.lidKeepActive ? drawer.theme.accent : drawer.theme.border
+		border.width: 1
+
+		Row {
+			anchors.left: parent.left
+			anchors.leftMargin: 12
+			anchors.verticalCenter: parent.verticalCenter
+			spacing: 8
+
+			Text {
+				text: "\uf109"
+				font.family: "0xProto Nerd Font Mono"
+				font.pixelSize: 13
+				color: drawer.theme.text
+			}
+
+			Text {
+				text: "Keep running with lid closed"
+				color: drawer.theme.text
+				font.pixelSize: 11
+			}
+		}
+
+		Text {
+			anchors.right: parent.right
+			anchors.rightMargin: 12
+			anchors.verticalCenter: parent.verticalCenter
+			text: drawer.lidKeepActive ? "On" : "Off"
+			color: drawer.lidKeepActive ? drawer.theme.accent : drawer.theme.dim
+			font.pixelSize: 11
+		}
+
+		MouseArea {
+			anchors.fill: parent
+			onClicked: drawer.toggleLidInhibit()
+		}
+	}
+
 	// ---- quick tiles --------------------------------------------------------
 
 	Grid {
