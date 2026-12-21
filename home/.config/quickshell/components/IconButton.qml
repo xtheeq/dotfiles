@@ -34,8 +34,6 @@ Item {
 			if (control.kind === "contrast") return Theme.bgIconButtonContrast
 			return hover.containsMouse ? Theme.hover : "transparent"
 		}
-		border.width: control.kind === "ghost" ? 0 : 1
-		border.color: Theme.borderBase
 
 		Behavior on color {
 			ColorAnimation { duration: Theme.motionFast; easing.type: Theme.easeStandard }
@@ -45,15 +43,18 @@ Item {
 			anchors.centerIn: parent
 			text: control.glyph
 			font.family: Theme.fontIcon
-			font.pixelSize: Theme.iconSize
-			color: control.kind === "primary" ? Theme.onAccent : control.kind === "contrast" ? Theme.iconInverse : hover.containsMouse ? Theme.textBase : Theme.textMuted
+			font.pixelSize: Math.round(control.size * 0.5)
+			color: control.kind === "primary" ? Theme.onAccent
+				: control.kind === "contrast" ? Theme.iconInverse
+				: hover.containsMouse ? Theme.textBase
+				: Theme.textMuted
 		}
 	}
 
 	Rectangle {
 		anchors.fill: parent
-		anchors.margins: -3
-		radius: Theme.radiusMd + 3
+		anchors.margins: -2
+		radius: Theme.radiusMd + 2
 		color: "transparent"
 		border.width: 1
 		border.color: Theme.borderFocus

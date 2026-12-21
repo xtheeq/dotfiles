@@ -1,6 +1,6 @@
 import QtQuick
 
-// Compact switch, 36 x 20 track with a 16 pt thumb.
+// Compact switch, 32 x 18 track with a 14 pt thumb.
 Item {
 	id: control
 
@@ -8,8 +8,8 @@ Item {
 	property string label: ""
 	signal toggled(bool checked)
 
-	implicitWidth: 36
-	implicitHeight: 20
+	implicitWidth: 32
+	implicitHeight: 18
 	activeFocusOnTab: true
 
 	Accessible.role: Accessible.CheckBox
@@ -42,9 +42,9 @@ Item {
 		}
 
 		Rectangle {
-			width: 16
-			height: 16
-			radius: 8
+			width: 14
+			height: 14
+			radius: 7
 			y: 2
 			x: control.checked ? parent.width - width - 2 : 2
 			color: control.checked ? Theme.onAccent : Theme.textMuted

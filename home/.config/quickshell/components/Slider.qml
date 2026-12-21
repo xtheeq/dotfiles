@@ -8,7 +8,7 @@ Item {
 	property real value: 0
 	property real step: 0.02
 	property color accent: Theme.bgAccent
-	property color trackColor: Theme.layer2
+	property color trackColor: Theme.layer3
 	property real dragValue: value
 
 	signal moved(real v)
@@ -17,7 +17,7 @@ Item {
 	readonly property bool dragging: area.pressed
 	readonly property real shownValue: dragging ? dragValue : value
 
-	implicitHeight: 24
+	implicitHeight: 20
 	activeFocusOnTab: true
 
 	Accessible.role: Accessible.Slider
@@ -41,12 +41,6 @@ Item {
 		} else if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) {
 			nudge(step);
 			event.accepted = true;
-		} else if (event.key === Qt.Key_Home) {
-			slider.committed(0);
-			event.accepted = true;
-		} else if (event.key === Qt.Key_End) {
-			slider.committed(1);
-			event.accepted = true;
 		}
 	}
 
@@ -68,10 +62,10 @@ Item {
 
 	Rectangle {
 		id: knob
-		width: area.containsMouse || slider.activeFocus ? 14 : 12
+		width: area.containsMouse || slider.activeFocus || slider.dragging ? 12 : 10
 		height: width
 		radius: width / 2
-		color: slider.accent
+		color: Theme.textBase
 		anchors.verticalCenter: parent.verticalCenter
 		x: Math.max(0, Math.min(parent.width - width, slider.shownValue * parent.width - width / 2))
 
@@ -82,8 +76,8 @@ Item {
 
 	Rectangle {
 		anchors.fill: parent
-		anchors.margins: -3
-		radius: Theme.radiusSm + 3
+		anchors.margins: -2
+		radius: Theme.radiusSm + 2
 		color: "transparent"
 		border.width: 1
 		border.color: Theme.borderFocus

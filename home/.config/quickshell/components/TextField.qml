@@ -11,7 +11,7 @@ Item {
 	property bool clearOnEscape: false
 	signal accepted()
 
-	implicitHeight: Theme.rowHeight
+	implicitHeight: Theme.controlHeight
 	function takeFocus() {
 		input.forceActiveFocus();
 	}
@@ -19,9 +19,9 @@ Item {
 	Rectangle {
 		anchors.fill: parent
 		radius: Theme.radiusMd
-		color: Theme.bgDeep
-		border.width: input.activeFocus ? 2 : 1
-		border.color: input.activeFocus ? Theme.borderFocus : Theme.borderBase
+		color: Theme.layer2
+		border.width: 1
+		border.color: input.activeFocus ? Theme.borderFocus : Theme.borderMuted
 
 		Behavior on border.color {
 			ColorAnimation { duration: Theme.motionFast; easing.type: Theme.easeStandard }
@@ -31,7 +31,7 @@ Item {
 			id: glyph
 			visible: field.leadingGlyph.length > 0
 			anchors.left: parent.left
-			anchors.leftMargin: Theme.space3
+			anchors.leftMargin: Theme.space2
 			anchors.verticalCenter: parent.verticalCenter
 			text: field.leadingGlyph
 			font.family: Theme.fontIcon
@@ -42,12 +42,12 @@ Item {
 		TextInput {
 			id: input
 			anchors.fill: parent
-			anchors.leftMargin: field.leadingGlyph.length > 0 ? Theme.space3 + glyph.width + Theme.space2 : Theme.space3
-			anchors.rightMargin: Theme.space3
+			anchors.leftMargin: field.leadingGlyph.length > 0 ? Theme.space2 + glyph.width + Theme.space1Half : Theme.space2
+			anchors.rightMargin: Theme.space2
 			verticalAlignment: TextInput.AlignVCenter
 			color: Theme.textBase
 			font.family: Theme.fontUi
-			font.pixelSize: Theme.fontSizeLarge
+			font.pixelSize: Theme.fontSizeLabel
 			selectionColor: Theme.bgAccent
 			selectedTextColor: Theme.onAccent
 			selectByMouse: true
@@ -68,8 +68,18 @@ Item {
 			visible: input.text.length === 0
 			text: field.placeholder
 			font.family: Theme.fontUi
-			font.pixelSize: Theme.fontSizeLarge
+			font.pixelSize: Theme.fontSizeLabel
 			color: Theme.textFaint
 		}
+	}
+
+	Rectangle {
+		anchors.fill: parent
+		anchors.margins: -2
+		radius: Theme.radiusMd + 2
+		color: "transparent"
+		border.width: 1
+		border.color: Theme.borderFocus
+		visible: input.activeFocus
 	}
 }
