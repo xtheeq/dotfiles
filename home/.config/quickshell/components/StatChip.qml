@@ -13,7 +13,7 @@ Rectangle {
 	property color textColor: "#c0caf5"
 	property color dimColor: "#7f849c"
 
-	implicitHeight: 46
+	implicitHeight: 50
 	radius: 10
 	color: "transparent"
 	border.width: 1
@@ -23,7 +23,7 @@ Rectangle {
 		anchors.left: parent.left
 		anchors.leftMargin: 10
 		anchors.top: parent.top
-		anchors.topMargin: 8
+		anchors.topMargin: 6
 		text: chip.label
 		color: chip.dimColor
 		font.pixelSize: 9
@@ -31,21 +31,27 @@ Rectangle {
 	}
 
 	Text {
+		anchors.left: parent.left
+		anchors.leftMargin: 10
 		anchors.right: parent.right
 		anchors.rightMargin: 10
-		anchors.verticalCenter: labelText.verticalCenter
+		anchors.top: labelText.bottom
+		anchors.topMargin: 1
 		text: chip.valueText
 		color: chip.textColor
 		font.pixelSize: 12
 		font.bold: true
 		font.family: "JetBrains Mono"
+		elide: Text.ElideRight
 	}
 
 	Rectangle {
 		anchors.left: parent.left
 		anchors.right: parent.right
 		anchors.bottom: parent.bottom
-		anchors.margins: 10
+		anchors.leftMargin: 10
+		anchors.rightMargin: 10
+		anchors.bottomMargin: 8
 		height: 3
 		radius: 1.5
 		color: chip.trackColor
