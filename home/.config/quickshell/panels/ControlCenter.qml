@@ -9,7 +9,7 @@ import "../components"
 Popup {
 	id: drawer
 	cardWidth: 420
-	cardHeight: 470
+	cardHeight: 580
 
 	property bool dnd: false
 
@@ -56,6 +56,7 @@ Popup {
 	property bool muted: false
 	property int brightnessPct: 50
 	property bool lidKeepActive: false
+	property bool ppAvailable: false
 	property date now: new Date()
 
 	readonly property var battery: UPower.displayDevice
@@ -73,6 +74,7 @@ Popup {
 			brightGet.running = true
 			volGet.running = true
 			lidCheck.running = true
+			ppCheck.running = true
 			if (wifiDevice) wifiDevice.scannerEnabled = true
 		} else {
 			if (wifiDevice) wifiDevice.scannerEnabled = false
@@ -103,6 +105,12 @@ Popup {
 
 	function toggleLidInhibit() {
 		lidToggle.running = true
+	}
+
+	Process {
+		id: ppCheck
+		command: ["busctl", "get-property", "org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
+		onExited: (exitCode, exitStatus) => drawer.ppAvailable = exitCode === 0
 	}
 
 	function batteryGlyph() {
