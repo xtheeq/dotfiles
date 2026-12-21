@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Bluetooth
+import Quickshell.Services.UPower
 import "../components"
 
 Popup {
@@ -54,7 +55,10 @@ Popup {
 	property real volume: 0
 	property bool muted: false
 	property int brightnessPct: 50
+	property bool lidKeepActive: false
 	property date now: new Date()
+
+	readonly property var battery: UPower.displayDevice
 
 	Timer {
 		interval: 1000
@@ -68,10 +72,48 @@ Popup {
 			now = new Date()
 			brightGet.running = true
 			volGet.running = true
+			lidCheck.running = true
 			if (wifiDevice) wifiDevice.scannerEnabled = true
 		} else {
 			if (wifiDevice) wifiDevice.scannerEnabled = false
 		}
+	}
+
+	// ---- lid inhibitor ------------------------------------------------------
+
+	Process {
+		id: lidCheck
+		command: ["sh", "-c", "pgrep -f '[h]andle-lid-switch' || true"]
+
+		stdout: StdioCollector {
+			id: lidCheckOut
+			onStreamFinished: drawer.lidKeepActive = lidCheckOut.text.trim().length > 0
+		}
+	}
+
+	Process {
+		id: lidToggle
+		command: ["/home/atheeq/.local/bin/lid-inhibit"]
+
+		stdout: StdioCollector {
+			id: lidToggleOut
+			onStreamFinished: drawer.lidKeepActive = lidToggleOut.text.trim() === "on"
+		}
+	}
+
+	function toggleLidInhibit() {
+		lidToggle.running = true
+	}
+
+	function batteryGlyph() {
+		if (!battery) return "\uf244"
+		if (battery.state === UPowerDeviceState.Charging) return "\uf0e7"
+		const p = battery.percentage
+		if (p >= 87) return "\uf240"
+		if (p >= 62) return "\uf241"
+		if (p >= 37) return "\uf242"
+		if (p >= 12) return "\uf243"
+		return "\uf244"
 	}
 
 	// ---- volume (wpctl) -----------------------------------------------------
