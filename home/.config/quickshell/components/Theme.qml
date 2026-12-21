@@ -55,20 +55,20 @@ QtObject {
 
 	// ---- colours: borders ---------------------------------------------------
 
-	readonly property color borderMuted: dark ? "#ffffff14" : "#00000014"
-	readonly property color borderBase: dark ? "#ffffff1a" : "#0000001a"
-	readonly property color borderStrong: dark ? "#ffffff33" : "#00000033"
+	readonly property color borderMuted: dark ? Qt.rgba(1,1,1,0.08) : Qt.rgba(0,0,0,0.08)
+	readonly property color borderBase: dark ? Qt.rgba(1,1,1,0.10) : Qt.rgba(0,0,0,0.10)
+	readonly property color borderStrong: dark ? Qt.rgba(1,1,1,0.20) : Qt.rgba(0,0,0,0.20)
 	readonly property color borderFocus: dark ? "#a2bcff" : "#7698fd"
 	readonly property color borderInverse: dark ? "#fafafa" : "#242424"
 
 	// ---- colours: interaction ----------------------------------------------
 
-	readonly property color hover: dark ? "#ffffff0f" : "#0000000a"
-	readonly property color pressed: dark ? "#ffffff1a" : "#00000014"
-	readonly property color contrastHover: dark ? "#0000003d" : "#ffffff1f"
-	readonly property color contrastPressed: dark ? "#00000066" : "#ffffff3d"
-	readonly property color selection: dark ? "#3b5cf629" : "#3b5cf61f"
-	readonly property color scrim: dark ? "#00000099" : "#00000066"
+	readonly property color hover: dark ? Qt.rgba(1,1,1,0.06) : Qt.rgba(0,0,0,0.04)
+	readonly property color pressed: dark ? Qt.rgba(1,1,1,0.10) : Qt.rgba(0,0,0,0.08)
+	readonly property color contrastHover: dark ? Qt.rgba(0,0,0,0.24) : Qt.rgba(1,1,1,0.12)
+	readonly property color contrastPressed: dark ? Qt.rgba(0,0,0,0.40) : Qt.rgba(1,1,1,0.24)
+	readonly property color selection: dark ? Qt.rgba(0.231,0.361,0.965,0.16) : Qt.rgba(0.231,0.361,0.965,0.12)
+	readonly property color scrim: dark ? Qt.rgba(0,0,0,0.60) : Qt.rgba(0,0,0,0.40)
 
 	// ---- colours: state -----------------------------------------------------
 
@@ -87,8 +87,8 @@ QtObject {
 
 	// ---- elevation ----------------------------------------------------------
 
-	readonly property color shadow: dark ? "#000000cc" : "#00000040"
-	readonly property color shadowSoft: dark ? "#00000080" : "#00000026"
+	readonly property color shadow: dark ? Qt.rgba(0,0,0,0.80) : Qt.rgba(0,0,0,0.25)
+	readonly property color shadowSoft: dark ? Qt.rgba(0,0,0,0.50) : Qt.rgba(0,0,0,0.15)
 
 	// ---- radii (OpenCode numbers: xs 2, sm 4, md 6, lg 8, xl 10) --------------
 
