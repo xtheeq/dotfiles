@@ -3,26 +3,18 @@ import Quickshell
 import Quickshell.Io
 import "../components"
 
-Panel {
+Popup {
 	id: clipboard
-	cardWidth: 460
-	cardHeight: 440
-	contentSpacing: Theme.space2
+	cardWidth: 520
+	cardHeight: 420
 
 	property var items: []
 
-	readonly property var filtered: {
-		const query = search.text.trim().toLowerCase()
-		if (query.length === 0) return items
-		return items.filter(line => preview(line).toLowerCase().includes(query))
-	}
-
 	onOpenChanged: {
 		if (open) {
-			search.text = "";
 			list.currentIndex = 0;
 			clipListProc.running = true;
-			search.takeFocus();
+			list.forceActiveFocus();
 		}
 	}
 
@@ -50,107 +42,62 @@ Panel {
 		clipboard.open = false
 	}
 
-	function move(delta) {
-		if (filtered.length === 0) return
-		list.currentIndex = (list.currentIndex + delta + filtered.length) % filtered.length
-		list.positionViewAtIndex(list.currentIndex, ListView.Contain)
-	}
-
-	PanelHeader {
-		width: clipboard.innerWidth
-		title: "Clipboard"
-		subtitle: clipboard.filtered.length + (clipboard.filtered.length === 1 ? " item" : " items")
-	}
-
-	TextField {
-		id: search
-		width: clipboard.innerWidth
-		placeholder: "Filter…"
-		leadingGlyph: "\uf002"
-		clearOnEscape: true
-
-		onTextChanged: list.currentIndex = 0
-
-		Keys.onPressed: event => {
-			if (event.key === Qt.Key_Up) {
-				clipboard.move(-1);
-				event.accepted = true;
-			} else if (event.key === Qt.Key_Down) {
-				clipboard.move(1);
-				event.accepted = true;
-			} else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-				if (list.currentIndex >= 0) clipboard.copy(clipboard.filtered[list.currentIndex]);
-				event.accepted = true;
-			}
-		}
+	Text {
+		text: "Clipboard"
+		color: clipboard.theme.dim
+		font.pixelSize: 13
 	}
 
 	ListView {
 		id: list
 		width: clipboard.innerWidth
-		height: clipboard.innerHeight - 48 - search.height - hints.height - clipboard.contentSpacing * 3
+		height: clipboard.innerHeight - 30
 
-		model: clipboard.filtered
+		model: clipboard.items
 		clip: true
-		spacing: 1
-		boundsBehavior: Flickable.StopAtBounds
+		spacing: 2
 
-		delegate: ListRow {
+		Keys.onPressed: event => {
+			if (event.key === Qt.Key_Up) {
+				list.currentIndex = Math.max(0, list.currentIndex - 1);
+				event.accepted = true;
+			} else if (event.key === Qt.Key_Down) {
+				list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1);
+				event.accepted = true;
+			} else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+				if (list.currentIndex >= 0) clipboard.copy(clipboard.items[list.currentIndex]);
+				event.accepted = true;
+			}
+		}
+
+		delegate: Rectangle {
 			id: entry
 			required property int index
 			required property var modelData
 
 			width: list.width
-			height: 32
-			selected: index === list.currentIndex
+			height: 36
+			radius: 8
+			color: index === list.currentIndex ? clipboard.theme.buttonBg : "transparent"
 
 			Text {
-				anchors.fill: parent
-				verticalAlignment: Text.AlignVCenter
+				anchors.left: parent.left
+				anchors.leftMargin: 12
+				anchors.right: parent.right
+				anchors.rightMargin: 12
+				anchors.verticalCenter: parent.verticalCenter
 				text: clipboard.preview(entry.modelData)
 				elide: Text.ElideRight
-				font.family: Theme.fontUi
-				font.pixelSize: Theme.fontSizeBody
-				color: entry.index === list.currentIndex ? Theme.textBase : Theme.textMuted
+				color: clipboard.theme.text
+				font.pixelSize: 14
 			}
 
 			MouseArea {
 				anchors.fill: parent
 				hoverEnabled: true
-				cursorShape: Qt.PointingHandCursor
 				onEntered: list.currentIndex = entry.index
 				onClicked: clipboard.copy(entry.modelData)
 			}
-		}
-
-		EmptyState {
-			anchors.centerIn: parent
-			width: list.width
-			glyph: "\uf0ea"
-			message: clipboard.items.length === 0 ? "Clipboard history is empty" : "Nothing matches that filter"
-			visible: clipboard.filtered.length === 0
-		}
-	}
-
-	Row {
-		id: hints
-		spacing: Theme.space1Half
-
-		Keycap { label: "↑↓" }
-		Text {
-			anchors.verticalCenter: parent.verticalCenter
-			text: "navigate"
-			font.family: Theme.fontUi
-			font.pixelSize: Theme.fontSizeCaption
-			color: Theme.textFaint
-		}
-		Keycap { label: "↵" }
-		Text {
-			anchors.verticalCenter: parent.verticalCenter
-			text: "copy"
-			font.family: Theme.fontUi
-			font.pixelSize: Theme.fontSizeCaption
-			color: Theme.textFaint
 		}
 	}
 }

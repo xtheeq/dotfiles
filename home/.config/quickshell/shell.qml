@@ -9,6 +9,17 @@ import "lock"
 ShellRoot {
 	id: root
 
+	readonly property var theme: ({
+		bg: "#1a1b26",
+		card: "#1e1e2e",
+		inputBg: "#11111b",
+		border: "#414868",
+		text: "#c0caf5",
+		dim: "#7f849c",
+		accent: "#7aa2f7",
+		buttonBg: "#313244"
+	})
+
 	property bool dnd: false
 	property var notifications: []
 	property var toasts: []
@@ -53,23 +64,28 @@ ShellRoot {
 
 	Launcher {
 		id: launcher
+		theme: root.theme
 	}
 
 	SessionMenu {
 		id: session
+		theme: root.theme
 		onLockRequested: lockScreen.locked = true
 	}
 
 	ClipboardMenu {
 		id: clipboard
+		theme: root.theme
 	}
 
 	NetworkMenu {
 		id: network
+		theme: root.theme
 	}
 
 	ControlCenter {
 		id: controlCenter
+		theme: root.theme
 		dnd: root.dnd
 
 		onDndToggled: root.dnd = !root.dnd
@@ -83,6 +99,7 @@ ShellRoot {
 
 	NotificationCenter {
 		id: center
+		theme: root.theme
 		notifications: root.notifications
 		dnd: root.dnd
 
@@ -93,6 +110,7 @@ ShellRoot {
 	}
 
 	NotificationToasts {
+		theme: root.theme
 		notifications: root.toasts
 
 		onDismissRequested: n => root.removeToast(n)

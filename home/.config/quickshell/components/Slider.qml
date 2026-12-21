@@ -1,48 +1,17 @@
 import QtQuick
 
-// Draggable, keyboard-adjustable slider. `moved` fires while dragging,
-// `committed` when the gesture or key press settles.
+// Minimal draggable slider used by the control center.
 Item {
 	id: slider
 
 	property real value: 0
-	property real step: 0.02
-	property color accent: Theme.bgAccent
-	property color trackColor: Theme.layer3
-	property real dragValue: value
+	property color accent: "#7aa2f7"
+	property color trackColor: "#313244"
 
 	signal moved(real v)
 	signal committed(real v)
 
-	readonly property bool dragging: area.pressed
-	readonly property real shownValue: dragging ? dragValue : value
-
-	implicitHeight: 20
-	activeFocusOnTab: true
-
-	Accessible.role: Accessible.Slider
-	Accessible.name: "Slider"
-	Accessible.onIncreaseAction: nudge(step)
-	Accessible.onDecreaseAction: nudge(-step)
-
-	onValueChanged: if (!dragging) dragValue = value
-
-	function nudge(delta) {
-		const v = Math.max(0, Math.min(1, shownValue + delta));
-		slider.dragValue = v;
-		slider.moved(v);
-		slider.committed(v);
-	}
-
-	Keys.onPressed: event => {
-		if (event.key === Qt.Key_Left || event.key === Qt.Key_Down) {
-			nudge(-step);
-			event.accepted = true;
-		} else if (event.key === Qt.Key_Right || event.key === Qt.Key_Up) {
-			nudge(step);
-			event.accepted = true;
-		}
-	}
+	implicitHeight: 16
 
 	Rectangle {
 		id: track
@@ -53,7 +22,7 @@ Item {
 		color: slider.trackColor
 
 		Rectangle {
-			width: Math.max(0, Math.min(1, slider.shownValue)) * parent.width
+			width: Math.max(0, Math.min(1, slider.value)) * parent.width
 			height: parent.height
 			radius: 2
 			color: slider.accent
@@ -61,48 +30,25 @@ Item {
 	}
 
 	Rectangle {
-		id: knob
-		width: area.containsMouse || slider.activeFocus || slider.dragging ? 12 : 10
-		height: width
-		radius: width / 2
-		color: Theme.textBase
+		width: 12
+		height: 12
+		radius: 6
+		color: slider.accent
 		anchors.verticalCenter: parent.verticalCenter
-		x: Math.max(0, Math.min(parent.width - width, slider.shownValue * parent.width - width / 2))
-
-		Behavior on width {
-			NumberAnimation { duration: Theme.motionFast; easing.type: Theme.easeStandard }
-		}
-	}
-
-	Rectangle {
-		anchors.fill: parent
-		anchors.margins: -2
-		radius: Theme.radiusSm + 2
-		color: "transparent"
-		border.width: 1
-		border.color: Theme.borderFocus
-		visible: slider.activeFocus
+		x: Math.max(0, Math.min(parent.width - width, slider.value * parent.width - width / 2))
 	}
 
 	MouseArea {
 		id: area
 		anchors.fill: parent
-		hoverEnabled: true
-		cursorShape: Qt.PointingHandCursor
 
 		function valueAt(x) {
-			return Math.max(0, Math.min(1, x / slider.width));
+			return Math.max(0, Math.min(1, x / slider.width))
 		}
 
-		onPressed: event => {
-			slider.forceActiveFocus();
-			slider.dragValue = valueAt(event.x);
-			slider.moved(slider.dragValue);
-		}
+		onPressed: event => slider.moved(valueAt(event.x))
 		onPositionChanged: event => {
-			if (!event.pressed) return;
-			slider.dragValue = valueAt(event.x);
-			slider.moved(slider.dragValue);
+			if (event.pressed) slider.moved(valueAt(event.x))
 		}
 		onReleased: event => slider.committed(valueAt(event.x))
 	}

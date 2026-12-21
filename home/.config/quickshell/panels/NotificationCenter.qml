@@ -1,13 +1,11 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
 import "../components"
 
-Panel {
+Popup {
 	id: center
-	cardWidth: 420
-	cardHeight: 540
-	contentSpacing: Theme.space3
+	cardWidth: 460
+	cardHeight: 520
 
 	property var notifications: []
 	property bool dnd: false
@@ -18,56 +16,76 @@ Panel {
 
 	onOpenChanged: if (open) list.forceActiveFocus()
 
-	PanelHeader {
-		id: header
+	Row {
 		width: center.innerWidth
-		title: "Notifications"
-		subtitle: center.notifications.length > 0
-			? center.notifications.length + (center.notifications.length === 1 ? " waiting" : " waiting")
-			: "All caught up"
+		height: 30
+		spacing: 8
 
-		Button {
+		Text {
 			anchors.verticalCenter: parent.verticalCenter
-			text: "Clear"
-			kind: "ghost"
-			compact: true
-			enabled: center.notifications.length > 0
-			onClicked: center.clearRequested()
+			text: "Notifications"
+			color: center.theme.text
+			font.pixelSize: 15
+			font.bold: true
 		}
-	}
 
-	ToggleRow {
-		width: center.innerWidth
-		label: "Do not disturb"
-		detail: center.dnd ? "On" : "Off"
-		checked: center.dnd
-		onToggled: center.dndToggled()
-	}
+		Item { width: 1; height: 1 }
 
-	Rectangle {
-		width: center.innerWidth
-		height: 1
-		color: Theme.borderMuted
+		Rectangle {
+			anchors.verticalCenter: parent.verticalCenter
+			width: 60
+			height: 26
+			radius: 13
+			color: center.dnd ? center.theme.accent : center.theme.buttonBg
+
+			Text {
+				anchors.centerIn: parent
+				text: "DND"
+				color: center.dnd ? "#11111b" : center.theme.text
+				font.pixelSize: 11
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: center.dndToggled()
+			}
+		}
+
+		Rectangle {
+			anchors.verticalCenter: parent.verticalCenter
+			width: 70
+			height: 26
+			radius: 13
+			color: center.theme.buttonBg
+
+			Text {
+				anchors.centerIn: parent
+				text: "Clear all"
+				color: center.theme.text
+				font.pixelSize: 11
+			}
+
+			MouseArea {
+				anchors.fill: parent
+				onClicked: center.clearRequested()
+			}
+		}
 	}
 
 	ListView {
 		id: list
 		width: center.innerWidth
-		height: center.innerHeight - header.height - 36 - 1 - center.contentSpacing * 3
-
+		height: center.innerHeight - 40
 		model: center.notifications
 		clip: true
-		spacing: Theme.space1
-		boundsBehavior: Flickable.StopAtBounds
+		spacing: 6
 
 		Keys.onPressed: event => {
 			if (event.key === Qt.Key_Up) {
 				list.currentIndex = Math.max(0, list.currentIndex - 1);
-				list.positionViewAtIndex(list.currentIndex, ListView.Contain);
 				event.accepted = true;
 			} else if (event.key === Qt.Key_Down) {
 				list.currentIndex = Math.min(list.count - 1, list.currentIndex + 1);
-				list.positionViewAtIndex(list.currentIndex, ListView.Contain);
 				event.accepted = true;
 			} else if (event.key === Qt.Key_Delete) {
 				if (list.currentIndex >= 0) center.dismissRequested(center.notifications[list.currentIndex]);
@@ -81,13 +99,11 @@ Panel {
 			required property var modelData
 
 			width: list.width
-			height: content.implicitHeight + Theme.space2 * 2
-			radius: Theme.radiusMd
-			color: hover.hovered || index === list.currentIndex ? Theme.hover : "transparent"
-
-			HoverHandler {
-				id: hover
-			}
+			height: content.implicitHeight + 20
+			radius: 10
+			color: center.theme.buttonBg
+			border.color: index === list.currentIndex ? center.theme.accent : center.theme.border
+			border.width: 1
 
 			Column {
 				id: content
@@ -95,89 +111,89 @@ Panel {
 					left: parent.left
 					right: parent.right
 					top: parent.top
-					margins: Theme.space2
+					margins: 10
 				}
-				spacing: Theme.space1
+				spacing: 4
 
 				Row {
 					width: parent.width
-					spacing: Theme.space1Half
-
-					IconImage {
-						anchors.verticalCenter: parent.verticalCenter
-						implicitSize: 14
-						source: entry.modelData.appIcon ? Quickshell.iconPath(entry.modelData.appIcon, true) : ""
-					}
 
 					Text {
-						anchors.verticalCenter: parent.verticalCenter
-						text: entry.modelData.appName || "Notification"
-						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeCaption
-						font.weight: Theme.fontWeightMedium
-						color: Theme.textMuted
+						width: parent.width - 40
+						text: (entry.modelData.appName || "Notification") + " · " + (entry.modelData.summary || "")
+						color: center.theme.text
+						font.pixelSize: 13
+						font.bold: true
+						elide: Text.ElideRight
 					}
 
-					Item { width: 1; height: 1 }
+					Rectangle {
+						width: 30
+						height: 20
+						radius: 6
+						color: "transparent"
 
-					IconButton {
-						anchors.verticalCenter: parent.verticalCenter
-						glyph: "\uf00d"
-						label: "Dismiss"
-						size: 20
-						visible: hover.hovered || entry.index === list.currentIndex
-						onClicked: center.dismissRequested(entry.modelData)
+						Text {
+							anchors.centerIn: parent
+							text: "✕"
+							color: center.theme.dim
+							font.pixelSize: 12
+						}
+
+						MouseArea {
+							anchors.fill: parent
+							onClicked: center.dismissRequested(entry.modelData)
+						}
 					}
-				}
-
-				Text {
-					width: parent.width
-					text: entry.modelData.summary || ""
-					font.family: Theme.fontUi
-					font.pixelSize: Theme.fontSizeLabel
-					font.weight: Theme.fontWeightMedium
-					color: Theme.textBase
-					wrapMode: Text.Wrap
-					visible: text.length > 0
 				}
 
 				Text {
 					width: parent.width
 					text: entry.modelData.body || ""
-					font.family: Theme.fontUi
-					font.pixelSize: Theme.fontSizeBody
-					color: Theme.textMuted
+					color: center.theme.dim
+					font.pixelSize: 12
 					wrapMode: Text.Wrap
-					maximumLineCount: 3
-					elide: Text.ElideRight
 					visible: text.length > 0
 				}
 
 				Row {
-					spacing: Theme.space1
-
+					spacing: 6
 					Repeater {
 						model: entry.modelData.actions || []
 
-						delegate: Button {
+						delegate: Rectangle {
+							id: actionButton
 							required property var modelData
 
-							text: modelData.text
-							kind: "ghost"
-							compact: true
-							onClicked: center.actionInvoked(entry.modelData, modelData)
+							width: actionLabel.implicitWidth + 18
+							height: 24
+							radius: 6
+							color: center.theme.inputBg
+
+							Text {
+								id: actionLabel
+								anchors.centerIn: parent
+								text: actionButton.modelData.text
+								color: center.theme.accent
+								font.pixelSize: 11
+							}
+
+							MouseArea {
+								anchors.fill: parent
+								onClicked: center.actionInvoked(entry.modelData, actionButton.modelData)
+							}
 						}
 					}
 				}
 			}
 		}
 
-		EmptyState {
+		Text {
 			anchors.centerIn: parent
-			width: list.width
-			glyph: "\uf0f3"
-			message: "You're all caught up. Notifications will show up here."
 			visible: center.notifications.length === 0
+			text: "No notifications"
+			color: center.theme.dim
+			font.pixelSize: 14
 		}
 	}
 }
