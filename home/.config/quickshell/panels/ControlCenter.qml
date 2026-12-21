@@ -9,7 +9,7 @@ import "../components"
 Popup {
 	id: drawer
 	cardWidth: 420
-	cardHeight: 580
+	cardHeight: 640
 
 	property bool dnd: false
 
@@ -59,6 +59,11 @@ Popup {
 	property bool ppAvailable: false
 	property date now: new Date()
 
+	property real cpuPct: 0
+	property real memPct: 0
+	property int tempC: -1
+	property var prevCpu: null
+
 	readonly property var battery: UPower.displayDevice
 
 	Timer {
@@ -71,6 +76,7 @@ Popup {
 	onOpenChanged: {
 		if (open) {
 			now = new Date()
+			prevCpu = null
 			brightGet.running = true
 			volGet.running = true
 			lidCheck.running = true
