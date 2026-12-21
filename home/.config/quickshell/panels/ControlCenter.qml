@@ -241,6 +241,106 @@ Popup {
 		}
 	}
 
+	// ---- system stats (cpu / memory / temperature) ---------------------------
+
+	readonly property string sysStatsScript: [
+		"cpu=$(head -1 /proc/stat)",
+		"mem=$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo)",
+		"temp=",
+		"for h in /sys/class/hwmon/hwmon*; do",
+		"  case \"$(cat $h/name 2>/dev/null)\" in",
+		"    k10temp|coretemp|zenpower) temp=$(cat $h/temp1_input 2>/dev/null); break;;",
+		"  esac",
+		"done",
+		"[ -z \"$temp\" ] && temp=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)",
+		"echo \"$cpu\"",
+		"echo \"mem $mem\"",
+		"echo \"temp $temp\""
+	].join("\n")
+
+	Process {
+		id: sysStats
+		command: ["sh", "-c", drawer.sysStatsScript]
+
+		stdout: StdioCollector {
+			id: sysStatsOut
+			onStreamFinished: {
+				const lines = sysStatsOut.text.trim().split("\n")
+				for (let i = 0; i < lines.length; i++) {
+					const parts = lines[i].trim().split(/\s+/)
+					if (parts[0] === "cpu") {
+						// Aggregate /proc/stat line: user nice system idle iowait irq softirq steal.
+						const vals = parts.slice(1).map(Number)
+						const idle = (vals[3] || 0) + (vals[4] || 0)
+						const total = vals.reduce((a, b) => a + (b || 0), 0)
+						if (drawer.prevCpu && total > drawer.prevCpu.total) {
+							const dTotal = total - drawer.prevCpu.total
+							const dIdle = idle - drawer.prevCpu.idle
+							drawer.cpuPct = Math.max(0, Math.min(1, (dTotal - dIdle) / dTotal))
+						}
+						drawer.prevCpu = { total: total, idle: idle }
+					} else if (parts[0] === "mem") {
+						const memTotal = Number(parts[1])
+						const memAvail = Number(parts[2])
+						if (memTotal > 0) drawer.memPct = (memTotal - memAvail) / memTotal
+					} else if (parts[0] === "temp") {
+						const milli = Number(parts[1])
+						if (milli > 0) drawer.tempC = Math.round(milli / 1000)
+					}
+				}
+			}
+		}
+	}
+
+	Timer {
+		interval: 1000
+		repeat: true
+		running: drawer.open
+		triggeredOnStart: true
+		onTriggered: sysStats.running = true
+	}
+
+	Row {
+		width: parent.width
+		spacing: 10
+
+		StatChip {
+			width: (drawer.innerWidth - 20) / 3
+			label: "CPU"
+			valueText: Math.round(drawer.cpuPct * 100) + "%"
+			fraction: drawer.cpuPct
+			accent: drawer.theme.accent
+			trackColor: drawer.theme.buttonBg
+			textColor: drawer.theme.text
+			dimColor: drawer.theme.dim
+			border.color: drawer.theme.border
+		}
+
+		StatChip {
+			width: (drawer.innerWidth - 20) / 3
+			label: "MEMORY"
+			valueText: Math.round(drawer.memPct * 100) + "%"
+			fraction: drawer.memPct
+			accent: drawer.theme.accent
+			trackColor: drawer.theme.buttonBg
+			textColor: drawer.theme.text
+			dimColor: drawer.theme.dim
+			border.color: drawer.theme.border
+		}
+
+		StatChip {
+			width: (drawer.innerWidth - 20) / 3
+			label: "TEMP"
+			valueText: drawer.tempC >= 0 ? drawer.tempC + "°C" : "--"
+			fraction: drawer.tempC >= 0 ? drawer.tempC / 100 : 0
+			accent: drawer.tempC >= 80 ? "#f7768e" : drawer.theme.accent
+			trackColor: drawer.theme.buttonBg
+			textColor: drawer.theme.text
+			dimColor: drawer.theme.dim
+			border.color: drawer.theme.border
+		}
+	}
+
 	// ---- power profile ------------------------------------------------------
 
 	Rectangle {
