@@ -7,7 +7,7 @@ $env.config.keybindings = (($env.config.keybindings? | default []) ++ [
 		mode: [emacs vi_normal vi_insert]
 		event: { send: historyhintcomplete }
 	}
-]
+])
 
 alias z = zellij
 alias oc = opencode
@@ -39,7 +39,7 @@ def --env --wrapped e [...args] {
   ) {
     let result = (
       try {
-        run-external "/home/atheeq/.cargo/bin/elio" ...$args | complete
+        run-external $elio ...$args | complete
       } catch {|e| { stdout: "", stderr: ($e.msg? | default ""), exit_code: ($e.exit_code? | default 127) } }
     )
 
@@ -64,7 +64,7 @@ def --env --wrapped e [...args] {
 
   let status_code = (
     try {
-      run-external "/home/atheeq/.cargo/bin/elio" ...$command_args
+      run-external $elio ...$command_args
       $env.LAST_EXIT_CODE
     } catch {|e| ($e.exit_code? | default 127) }
   )
