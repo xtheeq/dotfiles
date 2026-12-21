@@ -7,6 +7,10 @@ Rectangle {
 	id: root
 
 	color: Theme.bgBase
+	gradient: Gradient {
+		GradientStop { position: 0.0; color: Theme.bgBase }
+		GradientStop { position: 1.0; color: Theme.bgDeep }
+	}
 
 	property string currentText: ""
 	property bool unlockInProgress: false

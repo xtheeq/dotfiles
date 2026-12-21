@@ -25,7 +25,7 @@ PanelWindow {
 		right: Theme.space3
 	}
 
-	implicitWidth: 380
+	implicitWidth: 340
 	implicitHeight: column.height
 
 	color: "transparent"
@@ -54,6 +54,16 @@ PanelWindow {
 				color: Theme.layer1
 				border.width: 1
 				border.color: Theme.borderMuted
+				clip: true
+
+				// Slide in from the screen edge.
+				x: column.width
+				NumberAnimation on x {
+					from: column.width
+					to: 0
+					duration: 220
+					easing.type: Easing.OutCubic
+				}
 
 				Rectangle {
 					id: toastShadowSource
@@ -72,18 +82,29 @@ PanelWindow {
 					shadowVerticalOffset: 6
 				}
 
-				MouseArea {
+				HoverHandler {
 					id: hover
-					anchors.fill: parent
-					hoverEnabled: true
-					cursorShape: Qt.PointingHandCursor
-					onClicked: toasts.dismissRequested(toast.modelData)
 				}
 
-				Timer {
-					interval: toast.modelData.expireTimeout > 0 ? toast.modelData.expireTimeout : 5000
-					running: !hover.containsMouse
-					onTriggered: toasts.dismissRequested(toast.modelData)
+				// Time left before the toast closes; hover pauses it.
+				Rectangle {
+					anchors.left: parent.left
+					anchors.bottom: parent.bottom
+					height: 2
+					width: toast.width
+					color: Theme.bgAccent
+					opacity: 0.7
+
+					NumberAnimation on width {
+						id: drain
+						from: toast.width
+						to: 0
+						duration: toast.modelData.expireTimeout > 0 ? toast.modelData.expireTimeout : 5000
+						paused: hover.hovered
+						running: true
+					}
+
+					onWidthChanged: if (width < 0.5) toasts.dismissRequested(toast.modelData)
 				}
 
 				Column {
@@ -94,28 +115,48 @@ PanelWindow {
 						top: parent.top
 						margins: Theme.space3
 					}
-					spacing: Theme.space1Half
+					spacing: Theme.space1
 
 					Row {
 						width: parent.width
-						spacing: Theme.space2
+						spacing: Theme.space1Half
 
 						IconImage {
 							anchors.verticalCenter: parent.verticalCenter
-							implicitSize: 18
+							implicitSize: 14
 							source: toast.modelData.appIcon ? Quickshell.iconPath(toast.modelData.appIcon, true) : ""
 						}
 
 						Text {
-							width: parent.width - 18 - Theme.space2
 							anchors.verticalCenter: parent.verticalCenter
-							text: toast.modelData.summary || ""
-							color: Theme.textBase
+							text: toast.modelData.appName || "Notification"
 							font.family: Theme.fontUi
-							font.pixelSize: Theme.fontSizeLabel
+							font.pixelSize: Theme.fontSizeCaption
 							font.weight: Theme.fontWeightMedium
-							elide: Text.ElideRight
+							color: Theme.textMuted
 						}
+
+						Item { width: 1; height: 1 }
+
+						IconButton {
+							anchors.verticalCenter: parent.verticalCenter
+							size: 18
+							glyph: "\uf00d"
+							label: "Dismiss"
+							visible: hover.hovered
+							onClicked: toasts.dismissRequested(toast.modelData)
+						}
+					}
+
+					Text {
+						width: parent.width
+						text: toast.modelData.summary || ""
+						color: Theme.textBase
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeBody
+						font.weight: Theme.fontWeightMedium
+						wrapMode: Text.Wrap
+						visible: text.length > 0
 					}
 
 					Text {
@@ -123,13 +164,16 @@ PanelWindow {
 						text: toast.modelData.body || ""
 						color: Theme.textMuted
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeBody
+						font.pixelSize: Theme.fontSizeCaption
 						wrapMode: Text.Wrap
+						maximumLineCount: 3
+						elide: Text.ElideRight
 						visible: text.length > 0
 					}
 
 					Row {
-						spacing: Theme.space1Half
+						spacing: Theme.space1
+
 						Repeater {
 							model: toast.modelData.actions || []
 
