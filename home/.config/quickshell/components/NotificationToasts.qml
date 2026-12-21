@@ -148,7 +148,11 @@ PanelWindow {
 
 								MouseArea {
 									anchors.fill: parent
-									onClicked: toasts.actionInvoked(toast.modelData, actionButton.modelData)
+									onClicked: {
+										const n = toast.modelData
+										const a = actionButton.modelData
+										Qt.callLater(() => toasts.actionInvoked(n, a))
+									}
 								}
 							}
 						}
