@@ -68,13 +68,21 @@ PanelWindow {
 					id: hover
 					anchors.fill: parent
 					hoverEnabled: true
-					onClicked: toasts.dismissRequested(toast.modelData)
+					onClicked: {
+						const n = toast.modelData
+						Qt.callLater(() => toasts.dismissRequested(n))
+					}
 				}
 
 				Timer {
 					interval: toast.modelData.expireTimeout > 0 ? toast.modelData.expireTimeout : 5000
 					running: !hover.containsMouse
-					onTriggered: toasts.dismissRequested(toast.modelData)
+					// Dismissing removes this delegate from the Repeater's model, which
+					// destroys this Timer while it is still executing. Defer instead.
+					onTriggered: {
+						const n = toast.modelData
+						Qt.callLater(() => toasts.dismissRequested(n))
+					}
 				}
 
 				Column {
