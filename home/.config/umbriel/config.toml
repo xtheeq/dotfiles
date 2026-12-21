@@ -15,7 +15,7 @@ files = ["noctalia.toml"]
 mode = "on"
 
 [general]
-autostart = ["noctalia"]
+autostart = ["qs"]
 show_cheatsheet = false
 
 [layout]
