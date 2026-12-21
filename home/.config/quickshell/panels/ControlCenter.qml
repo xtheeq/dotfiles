@@ -116,7 +116,7 @@ Popup {
 	function batteryGlyph() {
 		if (!battery) return "\uf244"
 		if (battery.state === UPowerDeviceState.Charging) return "\uf0e7"
-		const p = battery.percentage
+		const p = battery.percentage * 100
 		if (p >= 87) return "\uf240"
 		if (p >= 62) return "\uf241"
 		if (p >= 37) return "\uf242"
@@ -228,7 +228,7 @@ Popup {
 		Text {
 			anchors.verticalCenter: parent.verticalCenter
 			text: drawer.battery
-				? Math.round(drawer.battery.percentage) + "% · " + UPowerDeviceState.toString(drawer.battery.state)
+				? Math.round(drawer.battery.percentage * 100) + "% · " + UPowerDeviceState.toString(drawer.battery.state)
 				: "No battery"
 			color: drawer.theme.dim
 			font.pixelSize: 11
