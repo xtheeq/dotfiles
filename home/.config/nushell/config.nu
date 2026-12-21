@@ -86,9 +86,11 @@ def --env --wrapped e [...args] {
 $env.config.hooks = ($env.config.hooks? | default {})
 $env.config.hooks.env_change = ($env.config.hooks.env_change? | default {})
 
-mkdir ($nu.data-dir | path join "vendor/autoload")
-starship init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
+if (which starship | is-not-empty) {
+  mkdir ($nu.data-dir | path join "vendor/autoload")
+  starship init nu | save -f ($nu.data-dir | path join "vendor/autoload/starship.nu")
+}
 
 use ($nu.default-config-dir | path join mise.nu)
 source "~/.cargo/env.nu"
-source ~/.zoxide.nu
+if ("~/.zoxide.nu" | path exists) { source "~/.zoxide.nu" }
