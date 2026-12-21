@@ -8,6 +8,8 @@ Item {
 	property int currentIndex: 0
 	signal selected(int index)
 
+	readonly property real segmentWidth: (width - 4 - (Math.max(1, model.length) - 1) * 2) / Math.max(1, model.length)
+
 	implicitHeight: Theme.controlHeight
 	activeFocusOnTab: true
 
@@ -26,9 +28,23 @@ Item {
 	Rectangle {
 		anchors.fill: parent
 		radius: Theme.radiusMd
-		color: Theme.layer1
+		color: Theme.layer2
 		border.width: 1
 		border.color: Theme.borderMuted
+
+		Rectangle {
+			id: indicator
+			y: 2
+			height: parent.height - 4
+			width: control.segmentWidth
+			radius: Theme.radiusSm
+			color: Theme.layer3
+			x: 2 + control.currentIndex * (control.segmentWidth + 2)
+
+			Behavior on x {
+				NumberAnimation { duration: Theme.motionControl; easing.type: Theme.easeEmphasized }
+			}
+		}
 
 		Row {
 			anchors.fill: parent
@@ -38,19 +54,13 @@ Item {
 			Repeater {
 				model: control.model
 
-				delegate: Rectangle {
+				delegate: Item {
 					id: segment
 					required property int index
 					required property var modelData
 
-					width: (parent.width - (control.model.length - 1) * 2) / Math.max(1, control.model.length)
+					width: control.segmentWidth
 					height: parent.height
-					radius: Theme.radiusSm
-					color: index === control.currentIndex ? Theme.layer3 : "transparent"
-
-					Behavior on color {
-						ColorAnimation { duration: Theme.motionFast; easing.type: Theme.easeStandard }
-					}
 
 					Text {
 						anchors.centerIn: parent
@@ -78,8 +88,8 @@ Item {
 
 	Rectangle {
 		anchors.fill: parent
-		anchors.margins: -3
-		radius: Theme.radiusMd + 3
+		anchors.margins: -2
+		radius: Theme.radiusMd + 2
 		color: "transparent"
 		border.width: 1
 		border.color: Theme.borderFocus
