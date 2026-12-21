@@ -1,5 +1,5 @@
 $env.config.show_banner = false
-$env.config.keybindings ++= [
+$env.config.keybindings = (($env.config.keybindings? | default []) ++ [
 	{
 		name: accept_completion
 		modifier: none
@@ -15,6 +15,7 @@ alias c = clear
 alias q = exit
 
 def --env --wrapped e [...args] {
+  let elio = ($env.HOME | path join ".cargo" "bin" "elio")
   let has_chooser_file = ($args | any {|arg|
     let value = ($arg | into string)
     ($value == '--chooser-file') or ($value | str starts-with '--chooser-file=')
