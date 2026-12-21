@@ -19,6 +19,8 @@ Rectangle {
 
 	signal unlocked()
 
+	onShowFailureChanged: if (showFailure) shake.restart()
+
 	function tryUnlock() {
 		if (currentText === "" || unlockInProgress) return
 		unlockInProgress = true
@@ -94,6 +96,18 @@ Rectangle {
 		anchors.top: clock.bottom
 		anchors.topMargin: 64
 		spacing: Theme.space3
+
+		transform: Translate { id: entryShift }
+
+		SequentialAnimation {
+			id: shake
+
+			NumberAnimation { target: entryShift; property: "x"; to: -7; duration: 45 }
+			NumberAnimation { target: entryShift; property: "x"; to: 7; duration: 55 }
+			NumberAnimation { target: entryShift; property: "x"; to: -4; duration: 45 }
+			NumberAnimation { target: entryShift; property: "x"; to: 4; duration: 55 }
+			NumberAnimation { target: entryShift; property: "x"; to: 0; duration: 45 }
+		}
 
 		Rectangle {
 			anchors.horizontalCenter: parent.horizontalCenter
