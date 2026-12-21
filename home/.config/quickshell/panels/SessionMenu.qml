@@ -4,17 +4,17 @@ import "../components"
 
 Panel {
 	id: session
-	cardWidth: 500
-	cardHeight: 190
-	contentSpacing: Theme.space4
+	cardWidth: 360
+	cardHeight: 248
+	contentSpacing: Theme.space3
 
 	readonly property var entries: [
-		{ label: "Lock", glyph: "\uf023", action: "lock" },
-		{ label: "Logout", glyph: "\uf08b", action: "logout" },
-		{ label: "Suspend", glyph: "\uf186", action: "suspend" },
-		{ label: "Hibernate", glyph: "\uf236", action: "hibernate" },
-		{ label: "Reboot", glyph: "\uf021", action: "reboot" },
-		{ label: "Shutdown", glyph: "\uf011", action: "shutdown" }
+		{ label: "Lock", glyph: "\uf023", action: "lock", danger: false },
+		{ label: "Logout", glyph: "\uf08b", action: "logout", danger: false },
+		{ label: "Suspend", glyph: "\uf186", action: "suspend", danger: false },
+		{ label: "Hibernate", glyph: "\uf236", action: "hibernate", danger: false },
+		{ label: "Reboot", glyph: "\uf021", action: "reboot", danger: true },
+		{ label: "Shutdown", glyph: "\uf011", action: "shutdown", danger: true }
 	]
 
 	property int selectedIndex: 0
@@ -45,6 +45,12 @@ Panel {
 			} else if (event.key === Qt.Key_Right) {
 				session.selectedIndex = Math.min(session.entries.length - 1, session.selectedIndex + 1);
 				event.accepted = true;
+			} else if (event.key === Qt.Key_Up) {
+				session.selectedIndex = Math.max(0, session.selectedIndex - 2);
+				event.accepted = true;
+			} else if (event.key === Qt.Key_Down) {
+				session.selectedIndex = Math.min(session.entries.length - 1, session.selectedIndex + 2);
+				event.accepted = true;
 			} else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
 				session.run(session.entries[session.selectedIndex].action);
 				event.accepted = true;
@@ -52,71 +58,87 @@ Panel {
 		}
 	}
 
-	Item {
+	PanelHeader {
 		width: session.innerWidth
-		height: session.innerHeight
+		title: "Session"
+		subtitle: "Power and lock"
+	}
 
-		Row {
-			anchors.centerIn: parent
-			spacing: Theme.space3
+	Grid {
+		id: grid
+		width: session.innerWidth
+		columns: 2
+		spacing: Theme.space1Half
 
-			Repeater {
-				model: session.entries
+		Repeater {
+			model: session.entries
 
-				delegate: Rectangle {
-					id: button
-					required property int index
-					required property var modelData
+			delegate: Rectangle {
+				id: button
+				required property int index
+				required property var modelData
 
-					width: 64
-					height: 88
-					radius: Theme.radiusLg
-					color: index === session.selectedIndex ? Theme.selection : hover.containsMouse ? Theme.hover : "transparent"
-					border.width: index === session.selectedIndex ? 1 : 0
-					border.color: Theme.borderFocus
+				width: (grid.width - grid.spacing) / 2
+				height: 38
+				radius: Theme.radiusMd
+				color: index === session.selectedIndex ? Theme.selection : hover.containsMouse ? Theme.hover : "transparent"
+				border.width: index === session.selectedIndex ? 1 : 0
+				border.color: Theme.borderFocus
+
+				Row {
+					anchors.left: parent.left
+					anchors.leftMargin: Theme.space2Half
+					anchors.verticalCenter: parent.verticalCenter
+					spacing: Theme.space2
 
 					Text {
-						id: glyph
-						anchors.horizontalCenter: parent.horizontalCenter
-						anchors.top: parent.top
-						anchors.topMargin: Theme.space4
+						anchors.verticalCenter: parent.verticalCenter
 						text: button.modelData.glyph
 						font.family: Theme.fontIcon
-						font.pixelSize: 24
-						color: button.index === session.selectedIndex ? Theme.textBase : Theme.textMuted
+						font.pixelSize: Theme.fontSizeBody
+						color: button.modelData.danger ? Theme.danger : Theme.iconMuted
 					}
 
 					Text {
-						anchors.horizontalCenter: parent.horizontalCenter
-						anchors.top: glyph.bottom
-						anchors.topMargin: Theme.space2
-						width: parent.width
-						horizontalAlignment: Text.AlignHCenter
+						anchors.verticalCenter: parent.verticalCenter
 						text: button.modelData.label
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeCaption
-						color: button.index === session.selectedIndex ? Theme.textBase : Theme.textMuted
+						font.pixelSize: Theme.fontSizeBody
+						color: Theme.textBase
 					}
+				}
 
-					MouseArea {
-						id: hover
-						anchors.fill: parent
-						hoverEnabled: true
-						cursorShape: Qt.PointingHandCursor
-						onEntered: session.selectedIndex = button.index
-						onClicked: session.run(button.modelData.action)
-					}
+				MouseArea {
+					id: hover
+					anchors.fill: parent
+					hoverEnabled: true
+					cursorShape: Qt.PointingHandCursor
+					onEntered: session.selectedIndex = button.index
+					onClicked: session.run(button.modelData.action)
 				}
 			}
 		}
 	}
 
-	Text {
+	Row {
 		width: session.innerWidth
-		horizontalAlignment: Text.AlignHCenter
-		text: "←→ select · ↵ confirm · esc close"
-		font.family: Theme.fontUi
-		font.pixelSize: Theme.fontSizeCaption
-		color: Theme.textFaint
+		spacing: Theme.space1Half
+
+		Keycap { label: "←→" }
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			text: "select"
+			font.family: Theme.fontUi
+			font.pixelSize: Theme.fontSizeCaption
+			color: Theme.textFaint
+		}
+		Keycap { label: "↵" }
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			text: "confirm"
+			font.family: Theme.fontUi
+			font.pixelSize: Theme.fontSizeCaption
+			color: Theme.textFaint
+		}
 	}
 }

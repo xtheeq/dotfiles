@@ -5,9 +5,9 @@ import "../components"
 
 Panel {
 	id: clipboard
-	cardWidth: 520
-	cardHeight: 460
-	contentSpacing: Theme.space3
+	cardWidth: 460
+	cardHeight: 440
+	contentSpacing: Theme.space2
 
 	property var items: []
 
@@ -56,11 +56,17 @@ Panel {
 		list.positionViewAtIndex(list.currentIndex, ListView.Contain)
 	}
 
+	PanelHeader {
+		width: clipboard.innerWidth
+		title: "Clipboard"
+		subtitle: clipboard.filtered.length + (clipboard.filtered.length === 1 ? " item" : " items")
+	}
+
 	TextField {
 		id: search
 		width: clipboard.innerWidth
-		placeholder: "Filter clipboard…"
-		leadingGlyph: "\uf0ea"
+		placeholder: "Filter…"
+		leadingGlyph: "\uf002"
 		clearOnEscape: true
 
 		onTextChanged: list.currentIndex = 0
@@ -82,11 +88,12 @@ Panel {
 	ListView {
 		id: list
 		width: clipboard.innerWidth
-		height: clipboard.innerHeight - search.height - hints.height - clipboard.contentSpacing * 2
+		height: clipboard.innerHeight - 48 - search.height - hints.height - clipboard.contentSpacing * 3
 
 		model: clipboard.filtered
 		clip: true
-		spacing: 2
+		spacing: 1
+		boundsBehavior: Flickable.StopAtBounds
 
 		delegate: ListRow {
 			id: entry
@@ -94,7 +101,7 @@ Panel {
 			required property var modelData
 
 			width: list.width
-			height: Theme.rowHeightCompact
+			height: 32
 			selected: index === list.currentIndex
 
 			Text {
@@ -103,7 +110,7 @@ Panel {
 				text: clipboard.preview(entry.modelData)
 				elide: Text.ElideRight
 				font.family: Theme.fontUi
-				font.pixelSize: Theme.fontSizeLabel
+				font.pixelSize: Theme.fontSizeBody
 				color: entry.index === list.currentIndex ? Theme.textBase : Theme.textMuted
 			}
 
@@ -127,10 +134,20 @@ Panel {
 
 	Row {
 		id: hints
-		spacing: Theme.space3
+		spacing: Theme.space1Half
 
+		Keycap { label: "↑↓" }
 		Text {
-			text: "↑↓ navigate · ↵ copy · esc close"
+			anchors.verticalCenter: parent.verticalCenter
+			text: "navigate"
+			font.family: Theme.fontUi
+			font.pixelSize: Theme.fontSizeCaption
+			color: Theme.textFaint
+		}
+		Keycap { label: "↵" }
+		Text {
+			anchors.verticalCenter: parent.verticalCenter
+			text: "copy"
 			font.family: Theme.fontUi
 			font.pixelSize: Theme.fontSizeCaption
 			color: Theme.textFaint
