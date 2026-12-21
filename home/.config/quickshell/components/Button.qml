@@ -7,10 +7,11 @@ Item {
 	property string text: ""
 	property string glyph: ""
 	property string kind: "secondary"
+	property bool compact: false
 	signal clicked()
 
-	implicitWidth: row.implicitWidth + Theme.space3 * 2
-	implicitHeight: Theme.controlHeight
+	implicitWidth: row.implicitWidth + (compact ? Theme.space2 : Theme.space3) * 2
+	implicitHeight: compact ? Theme.controlHeightSmall : Theme.controlHeight
 	opacity: enabled ? 1 : 0.4
 	activeFocusOnTab: true
 

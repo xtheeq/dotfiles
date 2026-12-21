@@ -2,10 +2,11 @@ import QtQuick
 import Quickshell
 import "../components"
 
-Popup {
+Panel {
 	id: session
-	cardWidth: 480
-	cardHeight: 140
+	cardWidth: 500
+	cardHeight: 190
+	contentSpacing: Theme.space4
 
 	readonly property var entries: [
 		{ label: "Lock", glyph: "\uf023", action: "lock" },
@@ -17,7 +18,6 @@ Popup {
 	]
 
 	property int selectedIndex: 0
-
 	signal lockRequested()
 
 	onOpenChanged: if (open) selectedIndex = 0
@@ -32,7 +32,6 @@ Popup {
 		session.open = false
 	}
 
-	// Focusable zero-size item that owns keyboard navigation.
 	Item {
 		id: keyHandler
 		width: 0
@@ -59,7 +58,7 @@ Popup {
 
 		Row {
 			anchors.centerIn: parent
-			spacing: 12
+			spacing: Theme.space3
 
 			Repeater {
 				model: session.entries
@@ -71,41 +70,53 @@ Popup {
 
 					width: 64
 					height: 88
-					radius: 12
-					color: index === session.selectedIndex ? session.theme.buttonBg : "transparent"
-					border.color: index === session.selectedIndex ? session.theme.accent : session.theme.border
-					border.width: 1
+					radius: Theme.radiusLg
+					color: index === session.selectedIndex ? Theme.selection : hover.containsMouse ? Theme.hover : "transparent"
+					border.width: index === session.selectedIndex ? 1 : 0
+					border.color: Theme.borderFocus
 
 					Text {
-						id: icon
+						id: glyph
 						anchors.horizontalCenter: parent.horizontalCenter
 						anchors.top: parent.top
-						anchors.topMargin: 16
+						anchors.topMargin: Theme.space4
 						text: button.modelData.glyph
-						font.family: "0xProto Nerd Font Mono"
-						font.pixelSize: 26
-						color: session.theme.text
+						font.family: Theme.fontIcon
+						font.pixelSize: 24
+						color: button.index === session.selectedIndex ? Theme.textBase : Theme.textMuted
 					}
 
 					Text {
 						anchors.horizontalCenter: parent.horizontalCenter
-						anchors.top: icon.bottom
-						anchors.topMargin: 8
+						anchors.top: glyph.bottom
+						anchors.topMargin: Theme.space2
 						width: parent.width
 						horizontalAlignment: Text.AlignHCenter
 						text: button.modelData.label
-						color: session.theme.text
-						font.pixelSize: 11
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeCaption
+						color: button.index === session.selectedIndex ? Theme.textBase : Theme.textMuted
 					}
 
 					MouseArea {
+						id: hover
 						anchors.fill: parent
 						hoverEnabled: true
+						cursorShape: Qt.PointingHandCursor
 						onEntered: session.selectedIndex = button.index
 						onClicked: session.run(button.modelData.action)
 					}
 				}
 			}
 		}
+	}
+
+	Text {
+		width: session.innerWidth
+		horizontalAlignment: Text.AlignHCenter
+		text: "←→ select · ↵ confirm · esc close"
+		font.family: Theme.fontUi
+		font.pixelSize: Theme.fontSizeCaption
+		color: Theme.textFaint
 	}
 }
