@@ -5,8 +5,8 @@ import "../components"
 
 Panel {
 	id: center
-	cardWidth: 460
-	cardHeight: 520
+	cardWidth: 420
+	cardHeight: 540
 	contentSpacing: Theme.space3
 
 	property var notifications: []
@@ -22,31 +22,13 @@ Panel {
 		id: header
 		width: center.innerWidth
 		title: "Notifications"
-		subtitle: center.notifications.length > 0 ? center.notifications.length + " waiting" : ""
-
-		Row {
-			anchors.verticalCenter: parent.verticalCenter
-			spacing: Theme.space2
-
-			Text {
-				anchors.verticalCenter: parent.verticalCenter
-				text: "Do not disturb"
-				font.family: Theme.fontUi
-				font.pixelSize: Theme.fontSizeCaption
-				color: Theme.textMuted
-			}
-
-			Switch {
-				anchors.verticalCenter: parent.verticalCenter
-				checked: center.dnd
-				label: "Do not disturb"
-				onToggled: center.dndToggled()
-			}
-		}
+		subtitle: center.notifications.length > 0
+			? center.notifications.length + (center.notifications.length === 1 ? " waiting" : " waiting")
+			: "All caught up"
 
 		Button {
 			anchors.verticalCenter: parent.verticalCenter
-			text: "Clear all"
+			text: "Clear"
 			kind: "ghost"
 			compact: true
 			enabled: center.notifications.length > 0
@@ -54,14 +36,29 @@ Panel {
 		}
 	}
 
+	ToggleRow {
+		width: center.innerWidth
+		label: "Do not disturb"
+		detail: center.dnd ? "On" : "Off"
+		checked: center.dnd
+		onToggled: center.dndToggled()
+	}
+
+	Rectangle {
+		width: center.innerWidth
+		height: 1
+		color: Theme.borderMuted
+	}
+
 	ListView {
 		id: list
 		width: center.innerWidth
-		height: center.innerHeight - header.height - center.contentSpacing
+		height: center.innerHeight - header.height - 36 - 1 - center.contentSpacing * 3
 
 		model: center.notifications
 		clip: true
-		spacing: Theme.space2
+		spacing: Theme.space1
+		boundsBehavior: Flickable.StopAtBounds
 
 		Keys.onPressed: event => {
 			if (event.key === Qt.Key_Up) {
@@ -85,10 +82,12 @@ Panel {
 
 			width: list.width
 			height: content.implicitHeight + Theme.space2 * 2
-			radius: Theme.radiusLg
-			color: Theme.layer1
-			border.width: 1
-			border.color: index === list.currentIndex ? Theme.borderFocus : Theme.borderMuted
+			radius: Theme.radiusMd
+			color: hover.hovered || index === list.currentIndex ? Theme.hover : "transparent"
+
+			HoverHandler {
+				id: hover
+			}
 
 			Column {
 				id: content
@@ -102,46 +101,61 @@ Panel {
 
 				Row {
 					width: parent.width
-					spacing: Theme.space2
+					spacing: Theme.space1Half
 
 					IconImage {
 						anchors.verticalCenter: parent.verticalCenter
-						implicitSize: 16
+						implicitSize: 14
 						source: entry.modelData.appIcon ? Quickshell.iconPath(entry.modelData.appIcon, true) : ""
 					}
 
 					Text {
-						width: parent.width - 16 - closeButton.width - Theme.space2 * 2
 						anchors.verticalCenter: parent.verticalCenter
-						text: (entry.modelData.appName || "Notification") + (entry.modelData.summary ? " · " + entry.modelData.summary : "")
-						color: Theme.textBase
+						text: entry.modelData.appName || "Notification"
 						font.family: Theme.fontUi
-						font.pixelSize: Theme.fontSizeLabel
+						font.pixelSize: Theme.fontSizeCaption
 						font.weight: Theme.fontWeightMedium
-						elide: Text.ElideRight
+						color: Theme.textMuted
 					}
 
+					Item { width: 1; height: 1 }
+
 					IconButton {
-						id: closeButton
+						anchors.verticalCenter: parent.verticalCenter
 						glyph: "\uf00d"
-						label: "Dismiss notification"
+						label: "Dismiss"
 						size: 20
+						visible: hover.hovered || entry.index === list.currentIndex
 						onClicked: center.dismissRequested(entry.modelData)
 					}
 				}
 
 				Text {
 					width: parent.width
-					text: entry.modelData.body || ""
-					color: Theme.textMuted
+					text: entry.modelData.summary || ""
 					font.family: Theme.fontUi
-					font.pixelSize: Theme.fontSizeBody
+					font.pixelSize: Theme.fontSizeLabel
+					font.weight: Theme.fontWeightMedium
+					color: Theme.textBase
 					wrapMode: Text.Wrap
 					visible: text.length > 0
 				}
 
+				Text {
+					width: parent.width
+					text: entry.modelData.body || ""
+					font.family: Theme.fontUi
+					font.pixelSize: Theme.fontSizeBody
+					color: Theme.textMuted
+					wrapMode: Text.Wrap
+					maximumLineCount: 3
+					elide: Text.ElideRight
+					visible: text.length > 0
+				}
+
 				Row {
-					spacing: Theme.space1Half
+					spacing: Theme.space1
+
 					Repeater {
 						model: entry.modelData.actions || []
 
@@ -162,7 +176,7 @@ Panel {
 			anchors.centerIn: parent
 			width: list.width
 			glyph: "\uf0f3"
-			message: "No notifications"
+			message: "You're all caught up. Notifications will show up here."
 			visible: center.notifications.length === 0
 		}
 	}
