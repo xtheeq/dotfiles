@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -8,16 +9,6 @@ import Quickshell.Widgets
 PanelWindow {
 	id: toasts
 
-	property var theme: ({
-		bg: "#1a1b26",
-		card: "#1e1e2e",
-		inputBg: "#11111b",
-		border: "#414868",
-		text: "#c0caf5",
-		dim: "#7f849c",
-		accent: "#7aa2f7",
-		buttonBg: "#313244"
-	})
 	property var notifications: []
 	signal dismissRequested(var notification)
 	signal actionInvoked(var notification, var action)
@@ -30,8 +21,8 @@ PanelWindow {
 	}
 
 	margins {
-		top: 10
-		right: 10
+		top: Theme.space3
+		right: Theme.space3
 	}
 
 	implicitWidth: 380
@@ -48,7 +39,7 @@ PanelWindow {
 	Column {
 		id: column
 		width: parent.width
-		spacing: 8
+		spacing: Theme.space2
 
 		Repeater {
 			model: toasts.notifications
@@ -58,16 +49,34 @@ PanelWindow {
 				required property var modelData
 
 				width: column.width
-				height: toastContent.implicitHeight + 24
-				radius: 12
-				color: toasts.theme.card
-				border.color: toasts.theme.border
+				height: toastContent.implicitHeight + Theme.space3 * 2
+				radius: Theme.radiusLg
+				color: Theme.layer1
 				border.width: 1
+				border.color: Theme.borderMuted
+
+				Rectangle {
+					id: toastShadowSource
+					anchors.fill: parent
+					radius: parent.radius
+					color: Theme.layer1
+					visible: false
+				}
+
+				MultiEffect {
+					source: toastShadowSource
+					anchors.fill: toastShadowSource
+					shadowEnabled: true
+					shadowColor: Theme.shadowSoft
+					shadowBlur: 0.7
+					shadowVerticalOffset: 6
+				}
 
 				MouseArea {
 					id: hover
 					anchors.fill: parent
 					hoverEnabled: true
+					cursorShape: Qt.PointingHandCursor
 					onClicked: toasts.dismissRequested(toast.modelData)
 				}
 
@@ -83,26 +92,28 @@ PanelWindow {
 						left: parent.left
 						right: parent.right
 						top: parent.top
-						margins: 12
+						margins: Theme.space3
 					}
-					spacing: 6
+					spacing: Theme.space1Half
 
 					Row {
 						width: parent.width
-						spacing: 8
+						spacing: Theme.space2
 
 						IconImage {
-							width: 20
-							height: 20
+							anchors.verticalCenter: parent.verticalCenter
+							implicitSize: 18
 							source: toast.modelData.appIcon ? Quickshell.iconPath(toast.modelData.appIcon, true) : ""
 						}
 
 						Text {
-							width: parent.width - 28
+							width: parent.width - 18 - Theme.space2
+							anchors.verticalCenter: parent.verticalCenter
 							text: toast.modelData.summary || ""
-							color: toasts.theme.text
-							font.pixelSize: 13
-							font.bold: true
+							color: Theme.textBase
+							font.family: Theme.fontUi
+							font.pixelSize: Theme.fontSizeLabel
+							font.weight: Theme.fontWeightMedium
 							elide: Text.ElideRight
 						}
 					}
@@ -110,38 +121,25 @@ PanelWindow {
 					Text {
 						width: parent.width
 						text: toast.modelData.body || ""
-						color: toasts.theme.dim
-						font.pixelSize: 12
+						color: Theme.textMuted
+						font.family: Theme.fontUi
+						font.pixelSize: Theme.fontSizeBody
 						wrapMode: Text.Wrap
 						visible: text.length > 0
 					}
 
 					Row {
-						spacing: 6
+						spacing: Theme.space1Half
 						Repeater {
 							model: toast.modelData.actions || []
 
-							delegate: Rectangle {
-								id: actionButton
+							delegate: Button {
 								required property var modelData
 
-								width: actionLabel.implicitWidth + 18
-								height: 26
-								radius: 6
-								color: toasts.theme.buttonBg
-
-								Text {
-									id: actionLabel
-									anchors.centerIn: parent
-									text: actionButton.modelData.text
-									color: toasts.theme.accent
-									font.pixelSize: 11
-								}
-
-								MouseArea {
-									anchors.fill: parent
-									onClicked: toasts.actionInvoked(toast.modelData, actionButton.modelData)
-								}
+								text: modelData.text
+								kind: "ghost"
+								compact: true
+								onClicked: toasts.actionInvoked(toast.modelData, modelData)
 							}
 						}
 					}

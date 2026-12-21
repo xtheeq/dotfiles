@@ -19,6 +19,7 @@ Panel {
 	onOpenChanged: if (open) list.forceActiveFocus()
 
 	PanelHeader {
+		id: header
 		width: center.innerWidth
 		title: "Notifications"
 		subtitle: center.notifications.length > 0 ? center.notifications.length + " waiting" : ""
@@ -56,7 +57,7 @@ Panel {
 	ListView {
 		id: list
 		width: center.innerWidth
-		height: center.innerHeight - Theme.headerHeight - center.contentSpacing
+		height: center.innerHeight - header.height - center.contentSpacing
 
 		model: center.notifications
 		clip: true
