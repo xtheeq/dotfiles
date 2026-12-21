@@ -8,6 +8,7 @@ Rectangle {
 	property bool interactive: true
 	default property alias content: inner.data
 
+	implicitHeight: Theme.navHeight
 	radius: Theme.radiusMd
 	color: selected ? Theme.selection : interactive && hover.hovered ? Theme.hover : "transparent"
 
@@ -18,8 +19,8 @@ Rectangle {
 	Item {
 		id: inner
 		anchors.fill: parent
-		anchors.leftMargin: Theme.space3
-		anchors.rightMargin: Theme.space3
+		anchors.leftMargin: Theme.space2
+		anchors.rightMargin: Theme.space2
 	}
 
 	HoverHandler {

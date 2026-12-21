@@ -10,7 +10,7 @@ Item {
 	property bool compact: false
 	signal clicked()
 
-	implicitWidth: row.implicitWidth + (compact ? Theme.space2 : Theme.space3) * 2
+	implicitWidth: row.implicitWidth + (compact ? Theme.space2 : Theme.space2Half) * 2
 	implicitHeight: compact ? Theme.controlHeightSmall : Theme.controlHeight
 	opacity: enabled ? 1 : 0.4
 	activeFocusOnTab: true
@@ -32,12 +32,10 @@ Item {
 		radius: Theme.radiusMd
 		color: {
 			if (control.kind === "primary") return hover.containsMouse ? Qt.lighter(Theme.bgAccent, 1.12) : Theme.bgAccent
-			if (control.kind === "danger") return hover.containsMouse ? Qt.lighter(Theme.dangerBg, 1.25) : Theme.dangerBg
+			if (control.kind === "danger") return hover.containsMouse ? Theme.dangerBg : "transparent"
 			if (control.kind === "ghost") return hover.containsMouse ? Theme.hover : "transparent"
-			return hover.containsMouse ? Theme.layer2 : Theme.layer1
+			return hover.containsMouse ? Theme.layer3 : Theme.layer2
 		}
-		border.width: control.kind === "primary" || control.kind === "ghost" ? 0 : 1
-		border.color: control.kind === "danger" ? Theme.dangerBorder : Theme.borderBase
 
 		Behavior on color {
 			ColorAnimation { duration: Theme.motionFast; easing.type: Theme.easeStandard }
@@ -46,7 +44,7 @@ Item {
 		Row {
 			id: row
 			anchors.centerIn: parent
-			spacing: Theme.space1Half
+			spacing: Theme.space1
 
 			Text {
 				visible: control.glyph.length > 0
@@ -71,8 +69,8 @@ Item {
 
 	Rectangle {
 		anchors.fill: parent
-		anchors.margins: -3
-		radius: Theme.radiusMd + 3
+		anchors.margins: -2
+		radius: Theme.radiusMd + 2
 		color: "transparent"
 		border.width: 1
 		border.color: Theme.borderFocus
