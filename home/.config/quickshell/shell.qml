@@ -93,51 +93,63 @@ ShellRoot {
 		onNotification: n => root.addNotification(n)
 	}
 
-	Launcher {
+	LazyPanel {
 		id: launcher
-		theme: root.theme
+		Launcher {
+			theme: root.theme
+		}
 	}
 
-	SessionMenu {
+	LazyPanel {
 		id: session
-		theme: root.theme
-		onLockRequested: lockScreen.locked = true
+		SessionMenu {
+			theme: root.theme
+			onLockRequested: lockScreen.locked = true
+		}
 	}
 
-	ClipboardMenu {
+	LazyPanel {
 		id: clipboard
-		theme: root.theme
+		ClipboardMenu {
+			theme: root.theme
+		}
 	}
 
-	NetworkMenu {
+	LazyPanel {
 		id: network
-		theme: root.theme
+		NetworkMenu {
+			theme: root.theme
+		}
 	}
 
-	ControlCenter {
+	LazyPanel {
 		id: controlCenter
-		theme: root.theme
-		dnd: root.dnd
+		ControlCenter {
+			theme: root.theme
+			dnd: root.dnd
 
-		onDndToggled: root.dnd = !root.dnd
-		onNetworkRequested: root.toggle(network)
-		onLauncherRequested: root.toggle(launcher)
-		onClipboardRequested: root.toggle(clipboard)
-		onNotificationsRequested: root.toggle(center)
-		onSessionRequested: root.toggle(session)
-		onLockRequested: lockScreen.locked = true
+			onDndToggled: root.dnd = !root.dnd
+			onNetworkRequested: root.toggle(network)
+			onLauncherRequested: root.toggle(launcher)
+			onClipboardRequested: root.toggle(clipboard)
+			onNotificationsRequested: root.toggle(center)
+			onSessionRequested: root.toggle(session)
+			onLockRequested: lockScreen.locked = true
+		}
 	}
 
-	NotificationCenter {
+	LazyPanel {
 		id: center
-		theme: root.theme
-		notifications: root.notifications
-		dnd: root.dnd
+		NotificationCenter {
+			theme: root.theme
+			notifications: root.notifications
+			dnd: root.dnd
 
-		onDismissRequested: n => root.dismissNotification(n)
-		onClearRequested: root.clearNotifications()
-		onActionInvoked: (n, a) => root.invokeAction(n, a)
-		onDndToggled: root.dnd = !root.dnd
+			onDismissRequested: n => root.dismissNotification(n)
+			onClearRequested: root.clearNotifications()
+			onActionInvoked: (n, a) => root.invokeAction(n, a)
+			onDndToggled: root.dnd = !root.dnd
+		}
 	}
 
 	NotificationToasts {
