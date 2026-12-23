@@ -24,8 +24,17 @@ ShellRoot {
 	property var notifications: []
 	property var toasts: []
 
+	// Drop a notification from our arrays. Also called when the sender closes it
+	// (e.g. OpenCode removes an answered/seen request), so no destroyed
+	// Notification is left in a Repeater model.
+	function removeNotification(n) {
+		root.toasts = root.toasts.filter(x => x !== n)
+		root.notifications = root.notifications.filter(x => x !== n)
+	}
+
 	function addNotification(n) {
 		n.tracked = true
+		n.closed.connect(() => root.removeNotification(n))
 		root.notifications = [n].concat(root.notifications).slice(0, 50)
 		if (!root.dnd) root.toasts = [n].concat(root.toasts).slice(0, 3)
 	}
@@ -35,21 +44,28 @@ ShellRoot {
 	}
 
 	function dismissNotification(n) {
-		root.toasts = root.toasts.filter(x => x !== n)
-		root.notifications = root.notifications.filter(x => x !== n)
+		root.removeNotification(n)
 		n.dismiss()
 	}
 
 	function clearNotifications() {
-		for (const n of root.notifications) n.dismiss()
+		const list = root.notifications.slice()
 		root.notifications = []
 		root.toasts = []
+		for (const n of list) n.dismiss()
 	}
 
 	function invokeAction(n, action) {
-		root.toasts = root.toasts.filter(x => x !== n)
-		root.notifications = root.notifications.filter(x => x !== n)
+		root.removeNotification(n)
 		action.invoke()
+	}
+
+	// The notification spec's special "default" action is for clicking the
+	// notification body; senders such as OpenCode/rune-notify send it with an
+	// empty label. Hide it and any other label-less action so they don't render
+	// as blank buttons.
+	function visibleActions(actions) {
+		return (actions || []).filter(a => a.identifier !== "default" && a.text && a.text.trim().length > 0)
 	}
 
 	NotificationServer {
