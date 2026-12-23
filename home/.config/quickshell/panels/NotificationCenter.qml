@@ -16,6 +16,12 @@ Popup {
 
 	onOpenChanged: if (open) list.forceActiveFocus()
 
+	// Hide the FDO "default" action and any other action without a label,
+	// which would otherwise render as an empty button.
+	function visibleActions(actions) {
+		return (actions || []).filter(a => a.identifier !== "default" && a.text && a.text.trim().length > 0)
+	}
+
 	Row {
 		width: center.innerWidth
 		height: 30
@@ -143,8 +149,9 @@ Popup {
 						MouseArea {
 							anchors.fill: parent
 							onClicked: {
+								const target = center
 								const n = entry.modelData
-								Qt.callLater(() => center.dismissRequested(n))
+								Qt.callLater(() => target.dismissRequested(n))
 							}
 						}
 					}
@@ -162,7 +169,7 @@ Popup {
 				Row {
 					spacing: 6
 					Repeater {
-						model: entry.modelData.actions || []
+						model: center.visibleActions(entry.modelData.actions)
 
 						delegate: Rectangle {
 							id: actionButton
@@ -184,9 +191,10 @@ Popup {
 							MouseArea {
 								anchors.fill: parent
 								onClicked: {
+									const target = center
 									const n = entry.modelData
 									const a = actionButton.modelData
-									Qt.callLater(() => center.actionInvoked(n, a))
+									Qt.callLater(() => target.actionInvoked(n, a))
 								}
 							}
 						}

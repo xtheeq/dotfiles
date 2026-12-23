@@ -24,6 +24,13 @@ PanelWindow {
 
 	visible: notifications.length > 0
 
+	// The spec's "default" action belongs to clicking the notification body,
+	// and senders like OpenCode/rune-notify send it with an empty label. Drop
+	// it and any other label-less action so no blank button is rendered.
+	function visibleActions(actions) {
+		return (actions || []).filter(a => a.identifier !== "default" && a.text && a.text.trim().length > 0)
+	}
+
 	anchors {
 		top: true
 		right: true
@@ -69,8 +76,9 @@ PanelWindow {
 					anchors.fill: parent
 					hoverEnabled: true
 					onClicked: {
+						const target = toasts
 						const n = toast.modelData
-						Qt.callLater(() => toasts.dismissRequested(n))
+						Qt.callLater(() => target.dismissRequested(n))
 					}
 				}
 
@@ -78,10 +86,13 @@ PanelWindow {
 					interval: toast.modelData.expireTimeout > 0 ? toast.modelData.expireTimeout : 5000
 					running: !hover.containsMouse
 					// Dismissing removes this delegate from the Repeater's model, which
-					// destroys this Timer while it is still executing. Defer instead.
+					// destroys this Timer while it is still executing. Defer instead,
+					// capturing the target so the closure does not depend on this
+					// delegate's context after it is gone.
 					onTriggered: {
+						const target = toasts
 						const n = toast.modelData
-						Qt.callLater(() => toasts.dismissRequested(n))
+						Qt.callLater(() => target.dismissRequested(n))
 					}
 				}
 
@@ -127,7 +138,7 @@ PanelWindow {
 					Row {
 						spacing: 6
 						Repeater {
-							model: toast.modelData.actions || []
+							model: toasts.visibleActions(toast.modelData.actions)
 
 							delegate: Rectangle {
 								id: actionButton
@@ -149,9 +160,10 @@ PanelWindow {
 								MouseArea {
 									anchors.fill: parent
 									onClicked: {
+										const target = toasts
 										const n = toast.modelData
 										const a = actionButton.modelData
-										Qt.callLater(() => toasts.actionInvoked(n, a))
+										Qt.callLater(() => target.actionInvoked(n, a))
 									}
 								}
 							}
