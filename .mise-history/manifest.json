@@ -110,7 +110,7 @@
     "home/.config/mango/appearance.conf": 511,
     "home/.config/mango/binds.conf": 511,
     "home/.config/mango/config.conf": 384,
-    "home/.config/mango/layout.conf": 511,
+    "home/.config/mango/layout.conf": 384,
     "home/.config/mango/theme.conf": 511,
     "home/.config/nushell": 511,
     "home/.config/nushell/config.nu": 511,
