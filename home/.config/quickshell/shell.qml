@@ -9,6 +9,21 @@ import "lock"
 ShellRoot {
 	id: root
 
+	// Panels are created only while open and unloaded again when closed, so
+	// their QML trees and service imports don't sit in memory at startup.
+	component LazyPanel: LazyLoader {
+		id: loader
+		property bool open: false
+		active: open
+		onItemChanged: if (item) item.open = open
+		Connections {
+			target: loader.item
+			function onOpenChanged() {
+				if (loader.item && !loader.item.open) loader.open = false;
+			}
+		}
+	}
+
 	readonly property var theme: ({
 		bg: "#1a1b26",
 		card: "#1e1e2e",
