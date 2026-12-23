@@ -19,6 +19,9 @@ $env.PATH = ($env.PATH | split row (char esep) | prepend [
 
 if (which zoxide | is-not-empty) {
   zoxide init --cmd cd nushell | save -f ~/.zoxide.nu
+} else if not ("~/.zoxide.nu" | path exists) {
+  # config.nu sources this file unconditionally; keep it valid without zoxide.
+  "" | save -f ~/.zoxide.nu
 }
 
 # Nushell 0.118 deprecated `from csv/tsv --no-infer`; mise and vite-plus still

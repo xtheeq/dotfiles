@@ -93,4 +93,6 @@ if (which starship | is-not-empty) {
 
 use ($nu.default-config-dir | path join mise.nu)
 source "~/.cargo/env.nu"
-if ("~/.zoxide.nu" | path exists) { source "~/.zoxide.nu" }
+# Must be sourced at top level: aliases defined inside an `if` block are
+# scoped to that block and disappear (env.nu regenerates this file).
+source ~/.zoxide.nu
