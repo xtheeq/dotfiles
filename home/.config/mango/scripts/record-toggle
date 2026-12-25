@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Toggle a wlr-shot window recording (H.264 mp4 with audio).
 
-outdir="${XDG_VIDEOS_DIR:-$HOME/Videos}"
+outdir="${XDG_VIDEOS_DIR:-$HOME/Videos/Recordings}"
 mkdir -p "$outdir"
 
 if pgrep -f "[w]lr-shot record" >/dev/null; then
