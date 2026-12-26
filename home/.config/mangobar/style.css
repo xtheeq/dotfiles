@@ -1,7 +1,7 @@
 * {
     font-family: "Symbols Nerd Font";
     font-size: 14px;
-    font-weight: Medium;
+    font-weight: 500;
     color: #c0caf5;
     background-color: #24283b80;
     padding: 0 6px;
@@ -31,6 +31,24 @@
 #tags.urgent {
     background-color: #f7768e;
     color: #16161e;
+}
+
+#tags.empty {
+    background-color: transparent;
+    color: #565f89;
+}
+
+#overview {
+    background-color: #7aa2f7;
+    color: #16161e;
+}
+
+#network.wifi {
+    color: #9ece6a;
+}
+
+#network.ethernet {
+    color: #7dcfff;
 }
 
 #network.disconnected {
