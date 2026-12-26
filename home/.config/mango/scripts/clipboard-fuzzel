@@ -50,3 +50,23 @@ idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/previe
 [ -n "$idx" ] || exit 0
 
 sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
+
+# Paste into the window fuzzel returns focus to: terminals need
+# Ctrl+Shift+V, everything else Ctrl+V. Wait briefly for focus to settle.
+app=""
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+	app=$(mmsg get focusing-client 2>/dev/null | sed -n 's/.*"appid":"\([^"]*\)".*/\1/p')
+	case "$app" in
+	"" | *fuzzel* | *launcher*) sleep 0.1 ;;
+	*) break ;;
+	esac
+done
+
+case "$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')" in
+st | *foot* | *ghostty* | *kitty* | *alacritty* | *wezterm* | *xterm* | *konsole* | *tilix* | *terminator* | *ptyxis* | *blackbox* | *contour* | *terminal*)
+	wtype -M ctrl -M shift -k v -m shift -m ctrl 2>/dev/null
+	;;
+*)
+	wtype -M ctrl -k v -m ctrl 2>/dev/null
+	;;
+esac
