@@ -1,62 +1,73 @@
 #!/bin/sh
+mode=${1:-wifi}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-{
-	if [ "$(nmcli radio wifi)" = "enabled" ]; then
-		printf '__wifi_off__\tWi-Fi on — toggle off\n'
-		printf '__rescan__\tRescan Wi-Fi\n'
-		nmcli -t -f NAME connection show | sed 's/\\:/:/g' >"$tmp/saved"
-		nmcli -t -f SSID,SIGNAL,SECURITY,IN-USE device wifi list --rescan no |
-			awk -F: -v OFS='\t' '
-				FNR == NR { saved[$0] = 1; next }
-				$1 != "" && (!($1 in sig) || $2 > sig[$1]) { sig[$1] = $2; use[$1] = $4 }
-				END { for (s in sig) printf "%d\t%03d\t%s\t%s\n", (use[s] == "*") ? 0 : (s in saved) ? 1 : 2, sig[s], s, use[s] }' "$tmp/saved" - |
-			sort -t "$(printf '\t')" -k1,1n -k2,2nr |
-			awk -F'\t' '
-				FNR == NR { saved[$0] = 1; next }
-				{
-					label = $3 " · " ($2 + 0) "%"
-					if ($4 == "*") label = label " · Connected"
-					else if ($3 in saved) label = label " · Saved"
-					printf "wifi:%s\t%s\n", $3, label
-				}' "$tmp/saved" -
-	else
-		printf '__wifi_on__\tWi-Fi off — toggle on\n'
-	fi
+case "$mode" in
+wifi)
+	{
+		if [ "$(nmcli radio wifi)" = "enabled" ]; then
+			printf '__wifi_off__\tWi-Fi on — toggle off\n'
+			printf '__rescan__\tRescan Wi-Fi\n'
+			nmcli -t -f NAME connection show | sed 's/\\:/:/g' >"$tmp/saved"
+			nmcli -t -f SSID,SIGNAL,SECURITY,IN-USE device wifi list --rescan no |
+				awk -F: -v OFS='\t' '
+					FNR == NR { saved[$0] = 1; next }
+					$1 != "" && (!($1 in sig) || $2 > sig[$1]) { sig[$1] = $2; use[$1] = $4 }
+					END { for (s in sig) printf "%d\t%03d\t%s\t%s\n", (use[s] == "*") ? 0 : (s in saved) ? 1 : 2, sig[s], s, use[s] }' "$tmp/saved" - |
+				sort -t "$(printf '\t')" -k1,1n -k2,2nr |
+				awk -F'\t' '
+					FNR == NR { saved[$0] = 1; next }
+					{
+						label = $3 " · " ($2 + 0) "%"
+						if ($4 == "*") label = label " · Connected"
+						else if ($3 in saved) label = label " · Saved"
+						printf "wifi:%s\t%s\n", $3, label
+					}' "$tmp/saved" -
+		else
+			printf '__wifi_on__\tWi-Fi off — toggle on\n'
+		fi
+		eth=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2 == "ethernet" {print $1 ": " (($3 == "connected") ? "connected" : "disconnected"); exit}')
+		printf '__eth__\tEthernet: %s\n' "${eth:-none}"
+	} >"$tmp/entries"
+	choice=$(fuzzel --dmenu --with-nth=2 --placeholder="Network…" --config="$HOME/.config/fuzzel/network.ini" <"$tmp/entries") || exit 0
+	;;
+bt)
+	{
+		if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
+			printf '__bt_off__\tBluetooth on — toggle off\n'
+			bluetoothctl devices Paired 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-paired"
+			bluetoothctl devices Connected 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-connected"
+			bluetoothctl devices 2>/dev/null | sed 's/^Device //' | while IFS= read -r rest; do
+				[ -n "$rest" ] || continue
+				mac=${rest%% *}
+				name=${rest#* }
+				if grep -Fxq "$mac" "$tmp/bt-connected"; then
+					status='  Connected'
+				elif grep -Fxq "$mac" "$tmp/bt-paired"; then
+					status='  Paired'
+				else
+					status=''
+				fi
+				printf 'bt:%s\t%s%s\n' "$mac" "$name" "$status"
+			done
+		else
+			printf '__bt_on__\tBluetooth off — toggle on\n'
+		fi
+	} >"$tmp/entries"
+	choice=$(fuzzel --dmenu --with-nth=2 --placeholder="Bluetooth…" --config="$HOME/.config/fuzzel/network.ini" <"$tmp/entries") || exit 0
+	;;
+*)
+	exit 1
+	;;
+esac
 
-	eth=$(nmcli -t -f DEVICE,TYPE,STATE device | awk -F: '$2 == "ethernet" {print $1 ": " (($3 == "connected") ? "connected" : "disconnected"); exit}')
-	printf '__eth__\tEthernet: %s\n' "${eth:-none}"
-
-	if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
-		printf '__bt_off__\tBluetooth on — toggle off\n'
-		bluetoothctl devices Paired 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-paired"
-		bluetoothctl devices Connected 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-connected"
-		bluetoothctl devices 2>/dev/null | sed 's/^Device //' | while IFS= read -r rest; do
-			[ -n "$rest" ] || continue
-			mac=${rest%% *}
-			name=${rest#* }
-			if grep -Fxq "$mac" "$tmp/bt-connected"; then
-				status='  Connected'
-			elif grep -Fxq "$mac" "$tmp/bt-paired"; then
-				status='  Paired'
-			else
-				status=''
-			fi
-			printf 'bt:%s\t%s%s\n' "$mac" "$name" "$status"
-		done
-	else
-		printf '__bt_on__\tBluetooth off — toggle on\n'
-	fi
-} >"$tmp/entries"
-
-choice=$(fuzzel --dmenu --with-nth=2 --config="$HOME/.config/fuzzel/network.ini" <"$tmp/entries") || exit 0
 key=$(printf '%s' "$choice" | cut -f1)
 
 case "$key" in
 __wifi_on__) nmcli radio wifi on ;;
 __wifi_off__) nmcli radio wifi off ;;
-__rescan__) nmcli device wifi rescan >/dev/null 2>&1; exec "$0" ;;
+__rescan__) nmcli device wifi rescan >/dev/null 2>&1; exec "$0" wifi ;;
 __bt_on__) bluetoothctl power on ;;
 __bt_off__) bluetoothctl power off ;;
 __eth__) ;;
