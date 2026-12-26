@@ -5,10 +5,12 @@ trap 'rm -rf "$tmp"' EXIT
 cliphist list >"$tmp/list"
 [ -s "$tmp/list" ] || exit 0
 
+awk '{ sub(/^[0-9]*\t/, ""); gsub(/[\t\r]/, " "); if ($0 == "") $0 = "(empty)"; print }' "$tmp/list" >"$tmp/preview.san"
+
+exec 3<"$tmp/list"
 i=0
-while IFS= read -r line; do
-	preview=$(printf '%s' "$line" | sed 's/^[0-9]*\t//' | tr '\t\r' '  ')
-	[ -n "$preview" ] || preview='(empty)'
+while IFS= read -r preview; do
+	IFS= read -r line <&3 || break
 	case "$preview" in
 	'[[ binary data '*']]'*)
 		img="$tmp/img.$i.png"
@@ -29,7 +31,8 @@ while IFS= read -r line; do
 	*) printf '%s\n' "$preview" ;;
 	esac
 	i=$((i + 1))
-done <"$tmp/list" >"$tmp/preview"
+done <"$tmp/preview.san" >"$tmp/preview"
+exec 3<&-
 
 idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/preview") || exit 0
 [ -n "$idx" ] || exit 0
