@@ -1,14 +1,41 @@
 #!/bin/sh
 # Clipboard picker — mirrors Quickshell ClipboardMenu:
 # preview lines without cliphist ids, copy via `cliphist decode | wl-copy`.
+# Image entries get a thumbnail via fuzzel's Rofi dmenu icon protocol
+# (\0icon\x1f<path>); other formats are converted to PNG if magick exists.
 
-tmp=$(mktemp)
-trap 'rm -f "$tmp"' EXIT
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-cliphist list >"$tmp"
-[ -s "$tmp" ] || exit 0
+cliphist list >"$tmp/list"
+[ -s "$tmp/list" ] || exit 0
 
-idx=$(sed 's/^[0-9]*\t//' "$tmp" | fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini") || exit 0
+i=0
+while IFS= read -r line; do
+	preview=$(printf '%s' "$line" | sed 's/^[0-9]*\t//')
+	case "$preview" in
+	'[[ binary data '*']]'*)
+		img="$tmp/img.$i.png"
+		raw="$tmp/raw.$i"
+		printf '%s\n' "$line" | cliphist decode >"$raw" 2>/dev/null
+		case "$preview" in
+		*' png '*|*' svg '*)
+			mv "$raw" "$img"
+			;;
+		*)
+			magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img"
+			;;
+		esac
+		printf '%s\0icon\x1f%s\n' "$preview" "$img"
+		;;
+	*)
+		printf '%s\n' "$preview"
+		;;
+	esac
+	i=$((i + 1))
+done <"$tmp/list" >"$tmp/preview"
+
+idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/preview") || exit 0
 [ -n "$idx" ] || exit 0
 
-sed -n "$((idx + 1))p" "$tmp" | cliphist decode | wl-copy
+sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
