@@ -94,7 +94,7 @@ ShellRoot {
 		id: session
 		SessionMenu {
 			theme: root.theme
-			onLockRequested: lockScreen.locked = true
+			onLockRequested: Quickshell.execDetached(["swaylock"])
 		}
 	}
 
@@ -124,7 +124,7 @@ ShellRoot {
 			onClipboardRequested: root.toggle(clipboard)
 			onNotificationsRequested: root.toggle(center)
 			onSessionRequested: root.toggle(session)
-			onLockRequested: lockScreen.locked = true
+			onLockRequested: Quickshell.execDetached(["swaylock"])
 		}
 	}
 
@@ -171,7 +171,7 @@ ShellRoot {
 		function toggleControlCenter(): void { root.toggle(controlCenter) }
 		function toggleNotifications(): void { root.toggle(center) }
 		function toggleDnd(): void { root.dnd = !root.dnd }
-		function lock(): void { lockScreen.locked = true }
+		function lock(): void { Quickshell.execDetached(["swaylock"]) }
 		function closeAll(): void { root.closeAll() }
 	}
 }
