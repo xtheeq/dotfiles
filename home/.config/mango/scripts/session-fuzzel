@@ -1,7 +1,7 @@
 #!/bin/sh
 choice=$(printf 'Lock\0icon\x1fsystem-lock-screen\nLogout\0icon\x1fsystem-log-out\nSuspend\0icon\x1fsystem-suspend\nHibernate\0icon\x1fsystem-hibernate\nReboot\0icon\x1fsystem-reboot\nShutdown\0icon\x1fsystem-shutdown\n' | fuzzel --dmenu --config="$HOME/.config/fuzzel/session.ini") || exit 0
 case "$choice" in
-Lock) qs ipc call shell lock ;;
+Lock) swaylock ;;
 Logout) mmsg dispatch quit ;;
 Suspend) systemctl suspend ;;
 Hibernate) systemctl hibernate ;;
