@@ -1,0 +1,5 @@
+#!/bin/sh
+sock=${XDG_RUNTIME_DIR:-/tmp}/wob.sock
+rm -f "$sock"
+mkfifo "$sock"
+tail -f "$sock" | wob
