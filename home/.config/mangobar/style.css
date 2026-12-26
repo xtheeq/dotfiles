@@ -1,25 +1,25 @@
 * {
     font-family: "JetBrains Mono", "Symbols Nerd Font";
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: #c0caf5;
     background: transparent;
-    padding: 0 6px;
+    padding: 0 5px;
     margin: 0;
     border-radius: 0;
 }
 
 #bar {
     background-color: #1a1b26cc;
-    margin: 6px 10px 0 10px;
-    padding: 2px 8px;
-    border-radius: 10px;
+    margin: 4px 8px 0 8px;
+    padding: 1px 6px;
+    border-radius: 8px;
 }
 
 #tags {
-    padding: 0 8px;
-    margin: 2px 2px;
-    border-radius: 6px;
+    padding: 0 6px;
+    margin: 1px 2px;
+    border-radius: 5px;
     color: #7f849c;
 }
 
