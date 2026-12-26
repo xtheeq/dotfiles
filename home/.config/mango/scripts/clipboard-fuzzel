@@ -1,8 +1,6 @@
 #!/bin/sh
-# Clipboard picker — mirrors Quickshell ClipboardMenu:
-# preview lines without cliphist ids, copy via `cliphist decode | wl-copy`.
-# Image entries get a thumbnail via fuzzel's Rofi dmenu icon protocol
-# (\0icon\x1f<path>); other formats are converted to PNG if magick exists.
+# Clipboard picker: fuzzel dmenu over cliphist previews (ids stripped,
+# images thumbnailed + labelled), then copy + paste into focused window.
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -20,28 +18,18 @@ while IFS= read -r line; do
 		raw="$tmp/raw.$i"
 		printf '%s\n' "$line" | cliphist decode >"$raw" 2>/dev/null
 		case "$preview" in
-		*' png '*|*' svg '*)
-			mv "$raw" "$img"
-			;;
-		*)
-			magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img"
-			;;
+		*' png '* | *' svg '*) mv "$raw" "$img" ;;
+		*) magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img" ;;
 		esac
 		case "$(file -b --mime-type "$img" 2>/dev/null)" in
 		image/*)
-			# Clipboard images have no filename; label by format/dimensions/size.
 			label=$(printf '%s' "$preview" | awk 'NF >= 7 && $7 ~ /^[0-9]+x[0-9]+$/ {printf "Image · %s · %s", toupper($6), $7}')
-			[ -n "$label" ] || label="$preview"
-			printf '%s\0icon\x1f%s\n' "$label" "$img"
+			printf '%s\0icon\x1f%s\n' "${label:-$preview}" "$img"
 			;;
-		*)
-			printf '%s\n' "$preview"
-			;;
+		*) printf '%s\n' "$preview" ;;
 		esac
 		;;
-	*)
-		printf '%s\n' "$preview"
-		;;
+	*) printf '%s\n' "$preview" ;;
 	esac
 	i=$((i + 1))
 done <"$tmp/list" >"$tmp/preview"
@@ -51,22 +39,11 @@ idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/previe
 
 sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
 
-# Paste into the window fuzzel returns focus to: terminals need
-# Ctrl+Shift+V, everything else Ctrl+V. Wait briefly for focus to settle.
-app=""
-for _ in 1 2 3 4 5 6 7 8 9 10; do
-	app=$(mmsg get focusing-client 2>/dev/null | sed -n 's/.*"appid":"\([^"]*\)".*/\1/p')
-	case "$app" in
-	"" | *fuzzel* | *launcher*) sleep 0.1 ;;
-	*) break ;;
-	esac
-done
-
-case "$(printf '%s' "$app" | tr '[:upper:]' '[:lower:]')" in
-st | *foot* | *ghostty* | *kitty* | *alacritty* | *wezterm* | *xterm* | *konsole* | *tilix* | *terminator* | *ptyxis* | *blackbox* | *contour* | *terminal*)
+sleep 0.3
+app=$(mmsg get focusing-client 2>/dev/null | sed -n 's/.*"appid":"\([^"]*\)".*/\1/p' | tr '[:upper:]' '[:lower:]')
+case "$app" in
+st | *foot* | *ghostty* | *kitty* | *alacritty* | *wezterm* | *xterm* | *terminal*)
 	wtype -M ctrl -M shift -k v -m shift -m ctrl 2>/dev/null
 	;;
-*)
-	wtype -M ctrl -k v -m ctrl 2>/dev/null
-	;;
+*) wtype -M ctrl -k v -m ctrl 2>/dev/null ;;
 esac
