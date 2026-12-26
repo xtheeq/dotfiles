@@ -29,7 +29,10 @@ while IFS= read -r line; do
 		esac
 		case "$(file -b --mime-type "$img" 2>/dev/null)" in
 		image/*)
-			printf '%s\0icon\x1f%s\n' "$preview" "$img"
+			# Clipboard images have no filename; label by format/dimensions/size.
+			label=$(printf '%s' "$preview" | awk 'NF >= 7 && $7 ~ /^[0-9]+x[0-9]+$/ {printf "Image · %s · %s · %s %s", toupper($6), $7, $4, $5}')
+			[ -n "$label" ] || label="$preview"
+			printf '%s\0icon\x1f%s\n' "$label" "$img"
 			;;
 		*)
 			printf '%s\n' "$preview"
