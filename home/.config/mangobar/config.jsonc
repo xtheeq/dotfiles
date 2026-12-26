@@ -13,7 +13,8 @@
         "spacing": 6
     },
     "cpu": {
-        "format": " {usage}%"
+        "format": " {usage}%",
+        "interval": 2
     },
     "custom/ram": {
         "exec": "awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{printf \"%.1f GiB\", (t-a)/1048576}' /proc/meminfo",
@@ -24,10 +25,14 @@
         "format": "{icon} {percent}%"
     },
     "network": {
-        "format": "{icon}",
+        "format": "{icon} {ifname}",
+        "format-wifi": "{signal} {ssid}",
+        "format-ethernet": "󰈀 {ifname}",
+        "format-disconnected": "{icon}",
         "icon-wifi": "󰖩",
         "icon-ethernet": "󰈀",
-        "icon-disconnected": "󰖪"
+        "icon-disconnected": "󰖪",
+        "signal-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
     },
     "clock#time": {
         "format": "{:L%I:%M}"
