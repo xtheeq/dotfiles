@@ -83,6 +83,16 @@ ShellRoot {
 		return (actions || []).filter(a => a.identifier !== "default" && a.text && a.text.trim().length > 0)
 	}
 
+	NotificationServer {
+		id: notifServer
+		keepOnReload: true
+		actionsSupported: true
+		bodyMarkupSupported: true
+		imageSupported: true
+
+		onNotification: n => root.addNotification(n)
+	}
+
 	LazyPanel {
 		id: launcher
 		Launcher {
@@ -94,7 +104,7 @@ ShellRoot {
 		id: session
 		SessionMenu {
 			theme: root.theme
-			onLockRequested: Quickshell.execDetached(["swaylock"])
+			onLockRequested: lockScreen.locked = true
 		}
 	}
 
@@ -124,7 +134,7 @@ ShellRoot {
 			onClipboardRequested: root.toggle(clipboard)
 			onNotificationsRequested: root.toggle(center)
 			onSessionRequested: root.toggle(session)
-			onLockRequested: Quickshell.execDetached(["swaylock"])
+			onLockRequested: lockScreen.locked = true
 		}
 	}
 
@@ -140,6 +150,18 @@ ShellRoot {
 			onActionInvoked: (n, a) => root.invokeAction(n, a)
 			onDndToggled: root.dnd = !root.dnd
 		}
+	}
+
+	NotificationToasts {
+		theme: root.theme
+		notifications: root.toasts
+
+		onDismissRequested: n => root.removeToast(n)
+		onActionInvoked: (n, a) => root.invokeAction(n, a)
+	}
+
+	LockScreen {
+		id: lockScreen
 	}
 
 	function closeAll() {
@@ -167,7 +189,7 @@ ShellRoot {
 		function toggleControlCenter(): void { root.toggle(controlCenter) }
 		function toggleNotifications(): void { root.toggle(center) }
 		function toggleDnd(): void { root.dnd = !root.dnd }
-		function lock(): void { Quickshell.execDetached(["swaylock"]) }
+		function lock(): void { lockScreen.locked = true }
 		function closeAll(): void { root.closeAll() }
 	}
 }
