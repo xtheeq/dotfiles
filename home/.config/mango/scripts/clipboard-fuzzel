@@ -36,11 +36,5 @@ idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/previe
 
 sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
 
-sleep 0.3
-app=$(mmsg get focusing-client 2>/dev/null | sed -n 's/.*"appid":"\([^"]*\)".*/\1/p' | tr '[:upper:]' '[:lower:]')
-case "$app" in
-st | *foot* | *ghostty* | *kitty* | *alacritty* | *wezterm* | *xterm* | *terminal*)
-	wtype -M ctrl -M shift -k v -m shift -m ctrl 2>/dev/null
-	;;
-*) wtype -M ctrl -k v -m ctrl 2>/dev/null ;;
-esac
+sleep 0.2
+wtype -M ctrl -k v -m ctrl 2>/dev/null
