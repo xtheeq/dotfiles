@@ -29,14 +29,15 @@ trap 'rm -rf "$tmp"' EXIT
 
 	if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then
 		printf '__bt_off__\tBluetooth on — toggle off\n'
+		bluetoothctl devices Paired 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-paired"
+		bluetoothctl devices Connected 2>/dev/null | sed 's/^Device //' | awk '{print $1}' >"$tmp/bt-connected"
 		bluetoothctl devices 2>/dev/null | sed 's/^Device //' | while IFS= read -r rest; do
 			[ -n "$rest" ] || continue
 			mac=${rest%% *}
 			name=${rest#* }
-			info=$(bluetoothctl info "$mac" 2>/dev/null)
-			if printf '%s' "$info" | grep -q 'Connected: yes'; then
+			if grep -Fxq "$mac" "$tmp/bt-connected"; then
 				status='  Connected'
-			elif printf '%s' "$info" | grep -q 'Paired: yes'; then
+			elif grep -Fxq "$mac" "$tmp/bt-paired"; then
 				status='  Paired'
 			else
 				status=''
