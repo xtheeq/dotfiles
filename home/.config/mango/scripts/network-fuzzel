@@ -6,7 +6,7 @@ trap 'rm -rf "$tmp"' EXIT
 	if [ "$(nmcli radio wifi)" = "enabled" ]; then
 		printf '__wifi_off__\tWi-Fi on — toggle off\n'
 		nmcli -t -f NAME connection show | sed 's/\\:/:/g' >"$tmp/saved"
-		nmcli -t -f SSID,SIGNAL,SECURITY,IN-USE --rescan no device wifi list |
+		nmcli -t -f SSID,SIGNAL,SECURITY,IN-USE device wifi list --rescan no |
 			awk -F: -v OFS='\t' '
 				FNR == NR { saved[$0] = 1; next }
 				$1 != "" && (!($1 in sig) || $2 > sig[$1]) { sig[$1] = $2; use[$1] = $4 }
@@ -60,7 +60,7 @@ __bt_off__) bluetoothctl power off ;;
 __eth__) ;;
 wifi:*)
 	ssid=${key#wifi:}
-	if [ "$(nmcli -t -f IN-USE,SSID --rescan no device wifi list | awk -F: '$1 == "*"{print $2; exit}')" = "$ssid" ]; then
+	if [ "$(nmcli -t -f IN-USE,SSID device wifi list --rescan no | awk -F: '$1 == "*"{print $2; exit}')" = "$ssid" ]; then
 		iface=$(nmcli -t -f DEVICE,TYPE connection show --active | awk -F: '$2 == "802-11-wireless"{print $1; exit}')
 		nmcli device disconnect "$iface" >/dev/null 2>&1
 	elif timeout 30 nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
