@@ -1,7 +1,4 @@
 #!/bin/sh
-# Clipboard picker: fuzzel dmenu over cliphist previews (ids stripped,
-# images thumbnailed + labelled), then copy + paste into focused window.
-
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
