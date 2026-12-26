@@ -1,5 +1,6 @@
 {
-    "layer": "bottom",
+    "layer": "top",
+    "position": "bottom",
     "height": 24,
     "modules-left": ["workspaces"],
     "modules-center": ["clock#time"],
