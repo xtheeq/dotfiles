@@ -1,0 +1,32 @@
+#!/bin/sh
+sock=${XDG_RUNTIME_DIR:-/tmp}/wob.sock
+case "$1" in
+brightness-up)
+	brightnessctl -q set 2%+
+	brightnessctl -m | awk -F, '{gsub(/%/,"",$4); print $4}' > "$sock"
+	;;
+brightness-down)
+	brightnessctl -q set 2%-
+	brightnessctl -m | awk -F, '{gsub(/%/,"",$4); print $4}' > "$sock"
+	;;
+brightness-max)
+	brightnessctl -q set 100%
+	echo 100 > "$sock"
+	;;
+brightness-min)
+	brightnessctl -q set 0%
+	echo 0 > "$sock"
+	;;
+volume-up)
+	wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 2%+
+	wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}' > "$sock"
+	;;
+volume-down)
+	wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-
+	wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2*100)}' > "$sock"
+	;;
+volume-mute)
+	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+	wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '/MUTED/{print 0; next} {print int($2*100)}' > "$sock"
+	;;
+esac
