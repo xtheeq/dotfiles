@@ -142,10 +142,6 @@ ShellRoot {
 		}
 	}
 
-	LockScreen {
-		id: lockScreen
-	}
-
 	function closeAll() {
 		launcher.open = false
 		session.open = false
