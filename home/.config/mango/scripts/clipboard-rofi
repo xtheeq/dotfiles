@@ -1,0 +1,42 @@
+#!/bin/sh
+# Clipboard picker (rofi) — mirrors Quickshell ClipboardMenu:
+# preview lines without cliphist ids, copy via `cliphist decode | wl-copy`.
+# Image entries get a thumbnail via rofi's dmenu icon protocol
+# (\0icon\x1f<path>); other formats are converted to PNG if magick exists.
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+cliphist list >"$tmp/list"
+[ -s "$tmp/list" ] || exit 0
+
+i=0
+while IFS= read -r line; do
+	preview=$(printf '%s' "$line" | sed 's/^[0-9]*\t//')
+	case "$preview" in
+	'[[ binary data '*']]'*)
+		img="$tmp/img.$i.png"
+		raw="$tmp/raw.$i"
+		printf '%s\n' "$line" | cliphist decode >"$raw" 2>/dev/null
+		case "$preview" in
+		*' png '*|*' svg '*)
+			mv "$raw" "$img"
+			;;
+		*)
+			magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img"
+			;;
+		esac
+		printf '%s\0icon\x1f%s\n' "$preview" "$img"
+		;;
+	*)
+		printf '%s\n' "$preview"
+		;;
+	esac
+	i=$((i + 1))
+done <"$tmp/list" >"$tmp/preview"
+
+idx=$(rofi -dmenu -sync -i -show-icons -format i -p "Clipboard" \
+	-config "$HOME/.config/rofi/clipboard.rasi" <"$tmp/preview") || exit 0
+[ -n "$idx" ] || exit 0
+
+sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
