@@ -12,7 +12,8 @@ cliphist list >"$tmp/list"
 
 i=0
 while IFS= read -r line; do
-	preview=$(printf '%s' "$line" | sed 's/^[0-9]*\t//')
+	preview=$(printf '%s' "$line" | sed 's/^[0-9]*\t//' | tr '\t\r' '  ')
+	[ -n "$preview" ] || preview='(empty)'
 	case "$preview" in
 	'[[ binary data '*']]'*)
 		img="$tmp/img.$i.png"
@@ -26,7 +27,14 @@ while IFS= read -r line; do
 			magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img"
 			;;
 		esac
-		printf '%s\0icon\x1f%s\n' "$preview" "$img"
+		case "$(file -b --mime-type "$img" 2>/dev/null)" in
+		image/*)
+			printf '%s\0icon\x1f%s\n' "$preview" "$img"
+			;;
+		*)
+			printf '%s\n' "$preview"
+			;;
+		esac
 		;;
 	*)
 		printf '%s\n' "$preview"
