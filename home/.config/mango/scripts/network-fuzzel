@@ -15,7 +15,7 @@ trap 'rm -rf "$tmp"' EXIT
 			awk -F'\t' '
 				FNR == NR { saved[$0] = 1; next }
 				{
-					label = $3 " · " $2 "%"
+					label = $3 " · " ($2 + 0) "%"
 					if ($4 == "*") label = label " · Connected"
 					else if ($3 in saved) label = label " · Saved"
 					printf "wifi:%s\t%s\n", $3, label
@@ -65,7 +65,7 @@ wifi:*)
 	elif timeout 30 nmcli device wifi connect "$ssid" >/dev/null 2>&1; then
 		:
 	else
-		pw=$(printf '' | fuzzel --dmenu --password --placeholder="Password for $ssid" --config="$HOME/.config/fuzzel/network.ini") || exit 0
+		pw=$(printf '' | fuzzel --dmenu --password --lines=1 --placeholder="Password for $ssid" --config="$HOME/.config/fuzzel/network.ini") || exit 0
 		if [ -z "$pw" ] || ! timeout 30 nmcli device wifi connect "$ssid" password "$pw" >/dev/null 2>&1; then
 			notify-send -a Network Wi-Fi "Could not connect to $ssid"
 		fi
