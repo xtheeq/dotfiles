@@ -5,6 +5,7 @@ trap 'rm -rf "$tmp"' EXIT
 {
 	if [ "$(nmcli radio wifi)" = "enabled" ]; then
 		printf '__wifi_off__\tWi-Fi on — toggle off\n'
+		printf '__rescan__\tRescan Wi-Fi\n'
 		nmcli -t -f NAME connection show | sed 's/\\:/:/g' >"$tmp/saved"
 		nmcli -t -f SSID,SIGNAL,SECURITY,IN-USE device wifi list --rescan no |
 			awk -F: -v OFS='\t' '
@@ -55,6 +56,7 @@ key=$(printf '%s' "$choice" | cut -f1)
 case "$key" in
 __wifi_on__) nmcli radio wifi on ;;
 __wifi_off__) nmcli radio wifi off ;;
+__rescan__) nmcli device wifi rescan >/dev/null 2>&1; exec "$0" ;;
 __bt_on__) bluetoothctl power on ;;
 __bt_off__) bluetoothctl power off ;;
 __eth__) ;;
