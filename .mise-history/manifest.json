@@ -20,6 +20,12 @@
       "variants": []
     },
     {
+      "path": "home/.config/fuzzel",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
       "path": "home/.config/ghostty",
       "autosave": true,
       "encrypt": false,
@@ -27,6 +33,18 @@
     },
     {
       "path": "home/.config/gitui",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
+      "path": "home/.config/gtk-3.0",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
+      "path": "home/.config/gtk-4.0",
       "autosave": true,
       "encrypt": false,
       "variants": []
@@ -50,6 +68,12 @@
       "variants": []
     },
     {
+      "path": "home/.config/mimeapps.list",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
       "path": "home/.config/nushell",
       "autosave": true,
       "encrypt": false,
@@ -68,6 +92,12 @@
       "variants": []
     },
     {
+      "path": "home/.config/swaylock",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
       "path": "home/.config/tmux",
       "autosave": true,
       "encrypt": false,
@@ -75,6 +105,24 @@
     },
     {
       "path": "home/.config/umbriel",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
+      "path": "home/.config/wob",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
+      "path": "home/.config/xdg-desktop-portal",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
+      "path": "home/.config/xdg-desktop-portal-wlr",
       "autosave": true,
       "encrypt": false,
       "variants": []
@@ -101,6 +149,7 @@
     "home/.config/gitui": 511,
     "home/.config/gitui/key_bindings.ron": 511,
     "home/.config/gitui/theme.ron": 511,
+    "home/.config/gtk-3.0": 448,
     "home/.config/helix": 511,
     "home/.config/helix/config.toml": 511,
     "home/.config/helix/themes": 511,

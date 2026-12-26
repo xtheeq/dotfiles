@@ -18,17 +18,25 @@ zls = "latest"
 [dotfiles]
 "~/.config/elio" = { mode = "track" }
 "~/.config/foot" = { mode = "track" }
+"~/.config/fuzzel" = { mode = "track" }
 "~/.config/ghostty" = { mode = "track" }
 "~/.config/gitui" = { mode = "track" }
+"~/.config/gtk-3.0" = { mode = "track" }
+"~/.config/gtk-4.0" = { mode = "track" }
 "~/.config/helix" = { mode = "track" }
 "~/.config/mango" = { mode = "track" }
 "~/.config/mangobar" = { mode = "track" }
+"~/.config/mimeapps.list" = { mode = "track" }
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
 "~/.config/quickshell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }
+"~/.config/swaylock" = { mode = "track" }
 "~/.config/tmux" = { mode = "track" }
 "~/.config/umbriel" = { mode = "track" }
+"~/.config/wob" = { mode = "track" }
+"~/.config/xdg-desktop-portal" = { mode = "track" }
+"~/.config/xdg-desktop-portal-wlr" = { mode = "track" }
 "~/.config/zellij" = { mode = "track" }
 
 [bootstrap.services.mise-history]
