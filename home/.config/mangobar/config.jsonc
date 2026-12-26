@@ -1,6 +1,4 @@
 {
-    "layer": "top",
-    "position": "bottom",
     "height": 24,
     "modules-left": ["workspaces"],
     "modules-center": ["clock#time"],
@@ -15,8 +13,7 @@
         "spacing": 6
     },
     "cpu": {
-        "format": " {usage}%",
-        "interval": 2
+        "format": " {usage}%"
     },
     "custom/ram": {
         "exec": "awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{printf \"%.1f GiB\", (t-a)/1048576}' /proc/meminfo",
@@ -27,14 +24,10 @@
         "format": "{icon} {percent}%"
     },
     "network": {
-        "format": "{icon} {ifname}",
-        "format-wifi": "{signal} {ssid}",
-        "format-ethernet": "󰈀 {ifname}",
-        "format-disconnected": "{icon}",
+        "format": "{icon}",
         "icon-wifi": "󰖩",
         "icon-ethernet": "󰈀",
-        "icon-disconnected": "󰖪",
-        "signal-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+        "icon-disconnected": "󰖪"
     },
     "clock#time": {
         "format": "{:L%I:%M}"
