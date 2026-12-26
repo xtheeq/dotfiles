@@ -1,5 +1,5 @@
 {
-    "height": 24,
+    "height": 22,
     "modules-left": ["workspaces"],
     "modules-center": ["clock#time"],
     "modules-right": ["tray", "cpu", "custom/temp", "custom/ram", "battery", "network"],
