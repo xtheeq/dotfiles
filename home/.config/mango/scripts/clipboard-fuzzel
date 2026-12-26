@@ -1,0 +1,14 @@
+#!/bin/sh
+# Clipboard picker — mirrors Quickshell ClipboardMenu:
+# preview lines without cliphist ids, copy via `cliphist decode | wl-copy`.
+
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+cliphist list >"$tmp"
+[ -s "$tmp" ] || exit 0
+
+idx=$(sed 's/^[0-9]*\t//' "$tmp" | fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini") || exit 0
+[ -n "$idx" ] || exit 0
+
+sed -n "$((idx + 1))p" "$tmp" | cliphist decode | wl-copy
