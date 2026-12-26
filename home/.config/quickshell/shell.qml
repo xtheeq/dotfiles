@@ -83,16 +83,6 @@ ShellRoot {
 		return (actions || []).filter(a => a.identifier !== "default" && a.text && a.text.trim().length > 0)
 	}
 
-	NotificationServer {
-		id: notifServer
-		keepOnReload: true
-		actionsSupported: true
-		bodyMarkupSupported: true
-		imageSupported: true
-
-		onNotification: n => root.addNotification(n)
-	}
-
 	LazyPanel {
 		id: launcher
 		Launcher {
@@ -150,14 +140,6 @@ ShellRoot {
 			onActionInvoked: (n, a) => root.invokeAction(n, a)
 			onDndToggled: root.dnd = !root.dnd
 		}
-	}
-
-	NotificationToasts {
-		theme: root.theme
-		notifications: root.toasts
-
-		onDismissRequested: n => root.removeToast(n)
-		onActionInvoked: (n, a) => root.invokeAction(n, a)
 	}
 
 	LockScreen {
