@@ -14,15 +14,12 @@ file="$outdir/rec-$(date +%Y%m%d-%H%M%S).mp4"
 
 case "$mode" in
 	screen|output|full)
-		notify-send "Recording started" "Whole screen" 2>/dev/null
 		setsid -f wlr-shot record "$file" >/dev/null 2>&1
 		;;
 	window)
-		notify-send "Recording started" "Pick a window" 2>/dev/null
 		setsid -f wlr-shot record --pick-window "$file" >/dev/null 2>&1
 		;;
 	region|select)
-		notify-send "Recording started" "Select a region" 2>/dev/null
 		setsid -f wlr-shot record --select "$file" >/dev/null 2>&1
 		;;
 	*)
