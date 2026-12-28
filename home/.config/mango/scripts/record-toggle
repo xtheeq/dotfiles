@@ -8,5 +8,5 @@ if pgrep -f "[w]lr-shot record" >/dev/null; then
 	notify-send "Recording stopped" "Saved in $outdir" 2>/dev/null
 else
 	file="$outdir/rec-$(date +%Y%m%d-%H%M%S).mp4"
-	setsid -f wlr-shot record --pick-window "$file" >/dev/null 2>&1
+	setsid -f wlr-shot record"$file" >/dev/null 2>&1
 fi
