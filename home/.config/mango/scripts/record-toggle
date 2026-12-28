@@ -4,6 +4,7 @@ outdir="${XDG_VIDEOS_DIR:-$HOME/Videos/Recordings}"
 mkdir -p "$outdir"
 
 wlr_shot="$(command -v wlr-shot 2>/dev/null || echo /home/atheeq/.cargo/bin/wlr-shot)"
+export PATH="$(dirname "$wlr_shot"):$PATH"
 
 if pgrep -f "[w]lr-shot record" >/dev/null; then
 	pkill -INT -f "[w]lr-shot record"
