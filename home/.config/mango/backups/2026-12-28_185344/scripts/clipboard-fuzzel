@@ -1,0 +1,48 @@
+#!/bin/sh
+pkill -x fuzzel 2>/dev/null
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+cliphist list >"$tmp/list"
+[ -s "$tmp/list" ] || exit 0
+
+awk '{ sub(/^[0-9]*\t/, ""); gsub(/[\t\r]/, " "); if ($0 == "") $0 = "(empty)"; print }' "$tmp/list" >"$tmp/preview.san"
+
+exec 3<"$tmp/list"
+i=0
+while IFS= read -r preview; do
+	IFS= read -r line <&3 || break
+	case "$preview" in
+	'[[ binary data '*']]'*)
+		img="$tmp/img.$i.png"
+		raw="$tmp/raw.$i"
+		printf '%s\n' "$line" | cliphist decode >"$raw" 2>/dev/null
+		case "$preview" in
+		*' png '* | *' svg '*) mv "$raw" "$img" ;;
+		*) magick "$raw" "$img" 2>/dev/null || mv "$raw" "$img" ;;
+		esac
+		rest=${preview#*data }
+		rest=${rest#* }
+		rest=${rest#* }
+		fmt=${rest%% *}
+		dims=${rest#* }
+		dims=${dims%% *}
+		case "$dims" in
+		*x*) label="Image · $fmt · $dims" ;;
+		*) label="$preview" ;;
+		esac
+		printf '%s\0icon\x1f%s\n' "$label" "$img"
+		;;
+	*) printf '%s\n' "$preview" ;;
+	esac
+	i=$((i + 1))
+done <"$tmp/preview.san" >"$tmp/preview"
+exec 3<&-
+
+idx=$(fuzzel --dmenu --config="$HOME/.config/fuzzel/clipboard.ini" <"$tmp/preview") || exit 0
+[ -n "$idx" ] || exit 0
+
+sed -n "$((idx + 1))p" "$tmp/list" | cliphist decode | wl-copy
+
+sleep 0.2
+wtype -M ctrl -k v -m ctrl 2>/dev/null
