@@ -3,24 +3,26 @@
 outdir="${XDG_VIDEOS_DIR:-$HOME/Videos/Recordings}"
 mkdir -p "$outdir"
 
+wlr_shot="$(command -v wlr-shot 2>/dev/null || echo /home/atheeq/.cargo/bin/wlr-shot)"
+
 if pgrep -f "[w]lr-shot record" >/dev/null; then
 	pkill -INT -f "[w]lr-shot record"
 	notify-send "Recording stopped" "Saved in $outdir" 2>/dev/null
 	exit 0
 fi
 
-mode="${1:-screen}"
+mode="${1:-window}"
 file="$outdir/rec-$(date +%Y%m%d-%H%M%S).mp4"
 
 case "$mode" in
 	screen|output|full)
-		setsid -f wlr-shot record "$file" >/dev/null 2>&1
+		setsid -f "$wlr_shot" record "$file" >/dev/null 2>&1
 		;;
 	window)
-		setsid -f wlr-shot record --pick-window "$file" >/dev/null 2>&1
+		setsid -f "$wlr_shot" record --pick-window "$file" >/dev/null 2>&1
 		;;
 	region|select)
-		setsid -f wlr-shot record --select "$file" >/dev/null 2>&1
+		setsid -f "$wlr_shot" record --select "$file" >/dev/null 2>&1
 		;;
 	*)
 		notify-send "Recording failed" "Unknown mode: $mode" 2>/dev/null
