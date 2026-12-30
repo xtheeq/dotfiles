@@ -1,54 +1,53 @@
 #!/bin/sh
-# Low-battery notifications (dunst/notify-send)
+# Low-battery notifications (event-driven via UPower)
 
-find_battery() {
-	for bat in /sys/class/power_supply/BAT*; do
-		[ -r "$bat/capacity" ] && { echo "$bat"; return 0; }
-	done
-	return 1
+get_bat() {
+	upower -e 2>/dev/null | grep '/battery_' | head -n1
 }
 
-BAT=$(find_battery) || exit 0
+BAT=$(get_bat)
+[ -n "$BAT" ] || exit 0
 
 sent_20=
 sent_10=
 sent_5=
 
-while :; do
-	cap=$(cat "$BAT/capacity" 2>/dev/null) || { sleep 60; continue; }
-	status=$(cat "$BAT/status" 2>/dev/null)
+check() {
+	info=$(upower -i "$BAT" 2>/dev/null) || return
+	cap=$(printf '%s\n' "$info" | awk '/percentage:/{gsub(/%/,"",$2); print int($2); exit}')
+	state=$(printf '%s\n' "$info" | awk '/state:/{print $2; exit}')
+	[ -n "$cap" ] || return
 
-	case "$status" in
-	Discharging)
+	case "$state" in
+	discharging)
 		if [ "$cap" -le 5 ]; then
 			if [ -z "$sent_5" ]; then
 				notify-send -u critical -a Battery -h string:x-dunst-stack-tag:battery \
 					"Battery critical" "${cap}% remaining. Plug in now."
-				sent_5=1
-				sent_10=1
-				sent_20=1
 			fi
+			sent_5=1; sent_10=1; sent_20=1
 		elif [ "$cap" -le 10 ]; then
 			if [ -z "$sent_10" ]; then
 				notify-send -u critical -a Battery -h string:x-dunst-stack-tag:battery \
 					"Battery low" "${cap}% remaining."
-				sent_10=1
-				sent_20=1
 			fi
+			sent_10=1; sent_20=1
 		elif [ "$cap" -le 20 ]; then
 			if [ -z "$sent_20" ]; then
 				notify-send -u normal -a Battery -h string:x-dunst-stack-tag:battery \
 					"Battery low" "${cap}% remaining."
-				sent_20=1
 			fi
+			sent_20=1
 		fi
 		;;
-	Charging|Full|"Not charging")
-		sent_20=
-		sent_10=
-		sent_5=
+	charging|fully-charged|pending-charge|"not charging")
+		sent_20=; sent_10=; sent_5=
 		;;
 	esac
+}
 
-	sleep 60
+check
+
+stdbuf -oL upower --monitor 2>/dev/null | while IFS= read -r _line; do
+	check
 done
