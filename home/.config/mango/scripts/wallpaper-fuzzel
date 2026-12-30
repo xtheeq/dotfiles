@@ -21,7 +21,7 @@ case "${1:-}" in
         if [ -f "$STATE" ]; then
             path=$(cat "$STATE")
         elif [ -d "$WALL_DIR" ]; then
-            path=$(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) | sort | head -n1)
+            path=$(find "$WALL_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -print | sort | head -n1)
         fi
         [ -n "${path:-}" ] && [ -f "$path" ] && {
             pkill -x wbg 2>/dev/null
@@ -36,6 +36,6 @@ case "${1:-}" in
 esac
 
 pkill -x fuzzel 2>/dev/null
-choice=$(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -printf '%f\n' | sort | fuzzel --dmenu -p 'Wallpaper: ') || exit 0
+choice=$(find "$WALL_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -printf '%P\n' | sort | fuzzel --dmenu -p 'Wallpaper: ') || exit 0
 [ -n "$choice" ] || exit 0
 apply "$WALL_DIR/$choice"
