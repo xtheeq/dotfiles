@@ -36,6 +36,8 @@ case "${1:-}" in
 esac
 
 pkill -x fuzzel 2>/dev/null
-choice=$(find "$WALL_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -printf '%P\n' | sort | fuzzel --dmenu -p 'Wallpaper: ') || exit 0
+choice=$(find "$WALL_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -printf '%P\n' | sort | while IFS= read -r rel; do
+    printf '%s\0icon\x1f%s\n' "$rel" "$WALL_DIR/$rel"
+done | fuzzel --dmenu -p 'Wallpaper: ') || exit 0
 [ -n "$choice" ] || exit 0
 apply "$WALL_DIR/$choice"
