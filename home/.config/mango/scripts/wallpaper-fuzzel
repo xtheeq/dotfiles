@@ -1,0 +1,41 @@
+#!/bin/sh
+WALL_DIR="${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}"
+STATE="$HOME/.local/state/wallpaper"
+MODE=""   # set to "-s" to stretch instead of fit
+
+apply() {
+    path="$1"
+    [ -f "$path" ] || exit 1
+    mkdir -p "$(dirname "$STATE")"
+    printf '%s\n' "$path" > "$STATE"
+    pkill -x wbg 2>/dev/null
+    if [ -n "$MODE" ]; then
+        wbg "$MODE" "$path" >/dev/null 2>&1 &
+    else
+        wbg "$path" >/dev/null 2>&1 &
+    fi
+}
+
+case "${1:-}" in
+    --apply)
+        if [ -f "$STATE" ]; then
+            path=$(cat "$STATE")
+        elif [ -d "$WALL_DIR" ]; then
+            path=$(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) | sort | head -n1)
+        fi
+        [ -n "${path:-}" ] && [ -f "$path" ] && {
+            pkill -x wbg 2>/dev/null
+            if [ -n "$MODE" ]; then
+                wbg "$MODE" "$path" >/dev/null 2>&1 &
+            else
+                wbg "$path" >/dev/null 2>&1 &
+            fi
+        }
+        exit 0
+        ;;
+esac
+
+pkill -x fuzzel 2>/dev/null
+choice=$(find "$WALL_DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -printf '%f\n' | sort | fuzzel --dmenu -p 'Wallpaper: ') || exit 0
+[ -n "$choice" ] || exit 0
+apply "$WALL_DIR/$choice"
