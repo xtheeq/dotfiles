@@ -29,7 +29,6 @@ zls = "latest"
 "~/.config/mimeapps.list" = { mode = "track" }
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }
-"~/.config/quickshell" = { mode = "track" }
 "~/.config/starship.toml" = { mode = "track" }
 "~/.config/swaylock" = { mode = "track" }
 "~/.config/tmux" = { mode = "track" }
