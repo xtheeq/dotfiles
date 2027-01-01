@@ -1,0 +1,128 @@
+# Helix Theme Template using Material You with improved contrast
+
+# --- Syntax Elements ---
+
+"attribute" = "#ffb3ae"
+"type" = "#e7bdba"
+"type.enum.variant" = "#e7bdba"
+"constructor" = "#ffdad7"
+
+"constant" = "#e2c28c"
+"constant.character" = "#e2c28c"
+"constant.character.escape" = "#594319"
+
+"string" = "#ffb3ae"
+"string.regexp" = "#594319"
+"string.special" = "#ffdad7"
+"string.special.symbol" = "#ffb4ab"
+
+"comment" = { fg = "#d8c2c0", modifiers = ["italic"] }
+
+"variable" = "#f1dedd"
+"variable.parameter" = { fg = "#93000a", modifiers = ["italic"] }
+"variable.builtin" = "#ffb4ab"
+"variable.other.member" = "#ffb3ae"
+
+"label" = "#ffdad7"
+
+"punctuation" = "#d8c2c0"
+"punctuation.special" = "#e7bdba"
+
+"keyword" = "#ffb3ae"
+"keyword.control.conditional" = { fg = "#ffb3ae", modifiers = ["italic"] }
+
+"operator" = "#e7bdba"
+
+"function" = "#ffb3ae"
+"function.macro" = "#733331"
+
+"tag" = "#ffb3ae"
+"namespace" = { fg = "#e7bdba", modifiers = ["italic"] }
+
+"special" = "#ffb3ae"
+
+# --- Markup ---
+
+"markup.heading.1" = "#ffb4ab"
+"markup.heading.2" = "#ffb3ae"
+"markup.heading.3" = "#e7bdba"
+"markup.heading.4" = "#e2c28c"
+"markup.heading.5" = "#ffdad7"
+"markup.heading.6" = "#733331"
+
+"markup.list" = "#e7bdba"
+"markup.list.unchecked" = "#d8c2c0"
+"markup.list.checked" = "#ffdad7"
+
+"markup.bold" = { fg = "#ffb3ae", modifiers = ["bold"] }
+"markup.italic" = { fg = "#e7bdba", modifiers = ["italic"] }
+
+"markup.link.url" = { fg = "#ffb3ae", modifiers = ["italic", "underlined"] }
+"markup.link.text" = "#ffdad7"
+"markup.link.label" = "#e2c28c"
+"markup.raw" = "#ffdea7"
+"markup.quote" = "#594319"
+
+# --- Diff ---
+
+"diff.plus" = "#e2c28c"
+"diff.minus" = "#ffb4ab"
+"diff.delta" = "#ffb3ae"
+
+# --- UI Elements ---
+
+"ui.background" = { fg = "#f1dedd", bg = "none" }
+
+"ui.linenr" = { fg = "#d8c2c0" }
+"ui.linenr.selected" = { fg = "#ffdad7" }
+
+"ui.statusline" = { fg = "#ffdad7", bg = "none" }
+"ui.statusline.inactive" = { fg = "#d8c2c0", bg = "none" }
+"ui.statusline.normal" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
+
+"ui.popup" = { fg = "#f1dedd", bg = "none" }
+"ui.window" = { fg = "#d8c2c0" }
+"ui.help" = { fg = "#d8c2c0", bg = "none" }
+
+"ui.bufferline" = { fg = "#d8c2c0", bg = "none" }
+"ui.bufferline.active" = { fg = "#571d1c", bg = "#ffb3ae", underline = { color = "#ffb3ae", style = "line" } }
+"ui.bufferline.background" = { bg = "none" }
+
+"ui.text" = "#f1dedd"
+"ui.text.focus" = { fg = "#ffb3ae", bg = "none", modifiers = ["bold"] }
+"ui.text.inactive" = { fg = "#d8c2c0" }
+"ui.text.directory" = { fg = "#ffb3ae" }
+
+"ui.virtual" = "#d8c2c0"
+"ui.virtual.ruler" = { bg = "none" }
+"ui.virtual.indent-guide" = "#231919"
+"ui.virtual.inlay-hint" = { fg = "#d8c2c0", bg = "none" }
+"ui.virtual.jump-label" = { fg = "#733331", modifiers = ["bold"] }
+
+"ui.selection" = { bg = "#534342" }
+
+"ui.cursor" = { fg = "#1a1111", bg = "#ffdad7" }
+"ui.cursor.primary" = { fg = "#1a1111", bg = "#ffdad7" }
+"ui.cursor.match" = { fg = "#ffdad7", modifiers = ["bold"] }
+
+"ui.highlight" = { bg = "#5d3f3d", modifiers = ["bold"] }
+
+"ui.menu" = { fg = "#f1dedd", bg = "none" }
+"ui.menu.selected" = { fg = "#ffb3ae", bg = "none", modifiers = ["bold"] }
+
+# --- Diagnostics ---
+
+"diagnostic.error" = { fg = "#ffb4ab", underline = { color = "#ffb4ab", style = "curl" } }
+"diagnostic.warning" = { fg = "#e7bdba", underline = { color = "#e7bdba", style = "curl" } }
+"diagnostic.info" = { fg = "#e2c28c", underline = { color = "#e2c28c", style = "curl" } }
+"diagnostic.hint" = { fg = "#594319", underline = { color = "#594319", style = "curl" } }
+"diagnostic.unnecessary" = { modifiers = ["dim"] }
+
+# --- Fallbacks (non-template usage) ---
+
+error = "#ffb4ab"
+warning = "#e2c28c"
+info = "#ffb3ae"
+hint = "#e7bdba"
