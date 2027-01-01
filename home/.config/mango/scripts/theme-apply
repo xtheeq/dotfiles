@@ -1,25 +1,8 @@
 #!/bin/sh
-# Apply the current Matugen theme settings.
-# Usage: theme-apply [image-path]
-# Settings live in ~/.local/state/matugen-settings (mode, scheme, color).
-SETTINGS="$HOME/.local/state/matugen-settings"
+# Apply the Matugen UI theme from the current wallpaper (or an image path).
 WALL_STATE="$HOME/.local/state/wallpaper"
-
-get() { sed -n "s/^$1=//p" "$SETTINGS" 2>/dev/null | head -n1; }
-
-mode=$(get mode)
-[ -n "$mode" ] || mode=dark
-scheme=$(get scheme)
-[ -n "$scheme" ] || scheme=scheme-tonal-spot
-color=$(get color)
-
 img="${1:-}"
 [ -n "$img" ] || img=$(cat "$WALL_STATE" 2>/dev/null || true)
-
+[ -n "$img" ] && [ -f "$img" ] || exit 0
 command -v matugen >/dev/null 2>&1 || exit 0
-
-if [ -n "$color" ]; then
-	matugen color hex "$color" -m "$mode" -t "$scheme" -q >/dev/null 2>&1 || true
-elif [ -n "$img" ] && [ -f "$img" ]; then
-	matugen image "$img" -m "$mode" -t "$scheme" -q >/dev/null 2>&1 || true
-fi
+matugen image "$img" -m dark -q >/dev/null 2>&1 || true

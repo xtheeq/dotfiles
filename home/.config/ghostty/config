@@ -2,7 +2,8 @@
 command = tmux new-session -A -s main
 font-family = JetBrains Mono
 font-size = 12
-theme = matugen
+config-file = themes/matugen-ui
+config-file = themes/syntax
 window-padding-x = 10
 window-padding-y = 8
 window-padding-balance = true

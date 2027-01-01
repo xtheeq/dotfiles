@@ -1,179 +1,20 @@
 #!/bin/sh
-# Fuzzel theme picker: scheme style, dark/light mode, color source, wallpaper.
-SETTINGS="$HOME/.local/state/matugen-settings"
-APPLY="$HOME/.config/mango/scripts/theme-apply"
-WALLPAPER_MENU="$HOME/.config/mango/scripts/wallpaper-fuzzel"
+# Fuzzel syntax preset picker: Catppuccin or Tokyo Night.
+PRESET="$HOME/.config/mango/scripts/syntax-preset"
+STATE="$HOME/.local/state/syntax-preset"
 FUZZEL_CFG="$HOME/.config/fuzzel/theme.ini"
 
-mkdir -p "$(dirname "$SETTINGS")"
-if [ ! -f "$SETTINGS" ]; then
-	printf 'mode=dark\nscheme=scheme-tonal-spot\ncolor=\n' >"$SETTINGS"
+current=$(cat "$STATE" 2>/dev/null || true)
+if [ "$current" = tokyonight ]; then
+	selected="Tokyo Night"
+else
+	selected="Catppuccin"
 fi
 
-get() { sed -n "s/^$1=//p" "$SETTINGS" | head -n1; }
-put() {
-	tmp="$SETTINGS.tmp.$$"
-	awk -v k="$1" -v v="$2" '
-		BEGIN { found = 0 }
-		index($0, k "=") == 1 { print k "=" v; found = 1; next }
-		{ print }
-		END { if (!found) print k "=" v }
-	' "$SETTINGS" >"$tmp" && mv "$tmp" "$SETTINGS"
-}
-
-scheme_label() {
-	case "$1" in
-	scheme-tonal-spot) echo "Tonal Spot" ;;
-	scheme-vibrant) echo "Vibrant" ;;
-	scheme-expressive) echo "Expressive" ;;
-	scheme-fidelity) echo "Fidelity" ;;
-	scheme-content) echo "Content" ;;
-	scheme-neutral) echo "Neutral" ;;
-	scheme-monochrome) echo "Monochrome" ;;
-	scheme-rainbow) echo "Rainbow" ;;
-	scheme-fruit-salad) echo "Fruit Salad" ;;
-	scheme-smart) echo "Smart" ;;
-	*) echo "$1" ;;
-	esac
-}
-
-mode_label() {
-	case "$1" in
-	dark) echo "Dark" ;;
-	light) echo "Light" ;;
-	smart) echo "Smart (auto)" ;;
-	*) echo "$1" ;;
-	esac
-}
-
-menu() {
-	fuzzel --dmenu --config="$FUZZEL_CFG" -p "$1" --lines="$2"
-}
-
-apply_settings() {
-	[ -x "$APPLY" ] && "$APPLY" >/dev/null 2>&1 || true
-}
-
-pick_scheme() {
-	picked=$(printf '%s\n' \
-		"Tonal Spot" \
-		"Vibrant" \
-		"Expressive" \
-		"Fidelity" \
-		"Content" \
-		"Neutral" \
-		"Monochrome" \
-		"Rainbow" \
-		"Fruit Salad" \
-		"Smart" | menu "Scheme: " 10) || exit 0
-	[ -n "$picked" ] || exit 0
-	case "$picked" in
-	"Tonal Spot") val=scheme-tonal-spot ;;
-	"Vibrant") val=scheme-vibrant ;;
-	"Expressive") val=scheme-expressive ;;
-	"Fidelity") val=scheme-fidelity ;;
-	"Content") val=scheme-content ;;
-	"Neutral") val=scheme-neutral ;;
-	"Monochrome") val=scheme-monochrome ;;
-	"Rainbow") val=scheme-rainbow ;;
-	"Fruit Salad") val=scheme-fruit-salad ;;
-	"Smart") val=scheme-smart ;;
-	*) exit 0 ;;
-	esac
-	put scheme "$val"
-	apply_settings
-}
-
-pick_mode() {
-	picked=$(printf '%s\n' "Dark" "Light" "Smart (auto)" | menu "Mode: " 3) || exit 0
-	case "$picked" in
-	"Dark") val=dark ;;
-	"Light") val=light ;;
-	"Smart (auto)") val=smart ;;
-	*) exit 0 ;;
-	esac
-	put mode "$val"
-	apply_settings
-}
-
-pick_color() {
-	picked=$(printf '%s\n' \
-		"Type a hex color…" \
-		"Red #F44336" \
-		"Pink #E91E63" \
-		"Purple #9C27B0" \
-		"Deep Purple #673AB7" \
-		"Indigo #3F51B5" \
-		"Blue #2196F3" \
-		"Light Blue #03A9F4" \
-		"Cyan #00BCD4" \
-		"Teal #009688" \
-		"Green #4CAF50" \
-		"Light Green #8BC34A" \
-		"Lime #CDDC39" \
-		"Yellow #FFEB3B" \
-		"Amber #FFC107" \
-		"Orange #FF9800" \
-		"Deep Orange #FF5722" \
-		"Brown #795548" \
-		"Blue Grey #607D8B" | menu "Color: " 12) || exit 0
-	[ -n "$picked" ] || exit 0
-
-	case "$picked" in
-	"Type a hex color…")
-		hex=$(fuzzel --dmenu --config="$FUZZEL_CFG" --prompt-only="Hex color (#rrggbb): " | tr -d '[:space:]')
-		[ -n "$hex" ] || exit 0
-		case "$hex" in
-		\#*) ;;
-		*) hex="#$hex" ;;
-		esac
-		if ! printf '%s\n' "$hex" | grep -Eqi '^#[0-9a-f]{6}$'; then
-			command -v notify-send >/dev/null 2>&1 &&
-				notify-send -a Theme "Theme" "Invalid hex color: $hex"
-			exit 1
-		fi
-		put color "$hex"
-		apply_settings
-		exit 0
-		;;
-	esac
-
-	hex=${picked##*#}
-	hex="#$hex"
-	put color "$hex"
-	apply_settings
-}
-
-scheme=$(get scheme)
-[ -n "$scheme" ] || scheme=scheme-tonal-spot
-mode=$(get mode)
-[ -n "$mode" ] || mode=dark
-
-choice=$(printf '%s\0icon\x1f%s\n' \
-	"Wallpaper & theme…" "preferences-desktop-wallpaper" \
-	"Use wallpaper colors" "color-picker" \
-	"Custom color…" "preferences-desktop-color" \
-	"Scheme style: $(scheme_label "$scheme")" "preferences-desktop-theme" \
-	"Mode: $(mode_label "$mode")" "preferences-desktop-display" |
-	menu "Theme: " 5) || exit 0
+choice=$(printf '%s\n' "Catppuccin" "Tokyo Night" |
+	fuzzel --dmenu --config="$FUZZEL_CFG" -p "Syntax: " --lines=2 --select="$selected") || exit 0
 
 case "$choice" in
-"Wallpaper & theme…")
-	if [ -x "$WALLPAPER_MENU" ]; then
-		exec "$WALLPAPER_MENU"
-	fi
-	;;
-"Use wallpaper colors")
-	put color ""
-	apply_settings
-	;;
-"Custom color…")
-	pick_color
-	;;
-"Scheme style:"*)
-	pick_scheme
-	;;
-"Mode:"*)
-	pick_mode
-	;;
+Catppuccin) "$PRESET" catppuccin ;;
+"Tokyo Night") "$PRESET" tokyonight ;;
 esac
