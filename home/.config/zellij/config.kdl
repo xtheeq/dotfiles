@@ -489,7 +489,7 @@ web_client {
 // Whether to show the current mode's keys in a corner while the bar that would show them is hidden
 // default is true
 // mode_hints_when_bars_hidden false
-theme "catppuccin-mocha"
+theme "matugen"
 terminal {
     font "JetBrains Mono"
     padding_top 12

@@ -96,3 +96,6 @@ source "~/.cargo/env.nu"
 # Must be sourced at top level: aliases defined inside an `if` block are
 # scoped to that block and disappear (env.nu regenerates this file).
 source ~/.zoxide.nu
+
+# Matugen-generated colors
+source ~/.config/nushell/theme.nu
