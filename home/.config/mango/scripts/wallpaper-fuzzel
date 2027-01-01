@@ -14,11 +14,12 @@ set_wall() {
 	fi
 }
 
+THEME_APPLY="$HOME/.config/mango/scripts/theme-apply"
+THEME_SETTINGS="$HOME/.local/state/matugen-settings"
+
 apply_theme() {
-	path="$1"
-	[ -f "$path" ] || return 0
-	command -v matugen >/dev/null 2>&1 || return 0
-	matugen image "$path" -m dark -q >/dev/null 2>&1 || true
+	[ -x "$THEME_APPLY" ] || return 0
+	"$THEME_APPLY" "$@" >/dev/null 2>&1 || true
 }
 
 apply() {
@@ -26,6 +27,10 @@ apply() {
 	[ -f "$path" ] || exit 1
 	mkdir -p "$(dirname "$STATE")"
 	printf '%s\n' "$path" >"$STATE"
+	# A newly picked wallpaper becomes the color source again.
+	if [ -f "$THEME_SETTINGS" ]; then
+		sed -i 's/^color=.*/color=/' "$THEME_SETTINGS"
+	fi
 	set_wall "$path"
 	apply_theme "$path"
 }

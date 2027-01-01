@@ -46,10 +46,12 @@ output_path = "~/.config/gitui/theme.ron"
 [templates.mango]
 input_path = "~/.config/matugen/templates/mango-theme.conf"
 output_path = "~/.config/mango/theme.conf"
+post_hook = "mmsg dispatch reload_config 2>/dev/null || true"
 
 [templates.mangobar]
 input_path = "~/.config/matugen/templates/mangobar-style.css"
 output_path = "~/.config/mangobar/style.css"
+post_hook = "if pgrep -x mangobar >/dev/null; then pkill -x mangobar; sleep 0.15; setsid mangobar </dev/null >/dev/null 2>&1 & fi"
 
 [templates.fuzzel]
 input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
