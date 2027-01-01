@@ -16,22 +16,15 @@ set = false
 # ---------------------------------------------------------------- terminals
 
 [templates.foot]
-input_path = "~/.config/matugen/templates/foot-colors.ini"
+input_path_modes = { light = "~/.config/matugen/templates/foot-light.ini", dark = "~/.config/matugen/templates/foot-dark.ini" }
 output_path = "~/.config/foot/themes/matugen"
 
 [templates.ghostty]
-input_path = "~/.config/matugen/templates/ghostty-theme"
+input_path_modes = { light = "~/.config/matugen/templates/ghostty-light", dark = "~/.config/matugen/templates/ghostty-dark" }
 output_path = "~/.config/ghostty/themes/matugen"
 
-# ---------------------------------------------------------------- editors / shells
-
-[templates.helix]
-input_path = "~/.config/matugen/templates/helix.toml"
-output_path = "~/.config/helix/themes/matugen.toml"
-
-[templates.nushell]
-input_path = "~/.config/matugen/templates/nushell-theme.nu"
-output_path = "~/.config/nushell/theme.nu"
+# ---------------------------------------------------------------- shells / prompts
+# (syntax colors: helix uses Catppuccin Mocha, nushell static Catppuccin theme.nu)
 
 [templates.starship]
 input_path = "~/.config/matugen/templates/starship.toml"
