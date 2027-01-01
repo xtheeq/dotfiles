@@ -3,7 +3,7 @@
     font-family: "JetBrains Mono", "Symbols Nerd Font";
     font-size: 12px;
     font-weight: 500;
-    color: #271817;
+    color: #f1dedd;
     background: none;
     padding: 0 4px;
     margin: 0;
@@ -19,23 +19,23 @@
 
 #tags {
     padding: 0 6px;
-    color: #554241;
+    color: #d8c2c0;
 }
 
 #tags.active {
-    background-color: #c00020;
-    color: #ffffff;
+    background-color: #ffb3ae;
+    color: #571d1c;
 }
 
 #tags.occupied {
-    color: #271817;
+    color: #f1dedd;
 }
 
 #tags.urgent {
-    background-color: #ba1a1a;
-    color: #ffffff;
+    background-color: #ffb4ab;
+    color: #690005;
 }
 
 #network.disconnected {
-    color: #ba1a1a;
+    color: #ffb4ab;
 }
