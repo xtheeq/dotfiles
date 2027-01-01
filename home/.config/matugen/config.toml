@@ -16,10 +16,12 @@ set = false
 # ---------------------------------------------------------------- terminals
 
 [templates.foot]
+input_path = "~/.config/matugen/templates/foot-dark.ini"
 input_path_modes = { light = "~/.config/matugen/templates/foot-light.ini", dark = "~/.config/matugen/templates/foot-dark.ini" }
 output_path = "~/.config/foot/themes/matugen"
 
 [templates.ghostty]
+input_path = "~/.config/matugen/templates/ghostty-dark"
 input_path_modes = { light = "~/.config/matugen/templates/ghostty-light", dark = "~/.config/matugen/templates/ghostty-dark" }
 output_path = "~/.config/ghostty/themes/matugen"
 
