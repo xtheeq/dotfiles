@@ -68,6 +68,12 @@
       "variants": []
     },
     {
+      "path": "home/.config/matugen",
+      "autosave": true,
+      "encrypt": false,
+      "variants": []
+    },
+    {
       "path": "home/.config/mimeapps.list",
       "autosave": true,
       "encrypt": false,
@@ -139,7 +145,6 @@
     "home/.config/elio/theme.toml": 511,
     "home/.config/ghostty/config": 511,
     "home/.config/ghostty/themes": 511,
-    "home/.config/ghostty/themes/noctalia": 511,
     "home/.config/gitui": 511,
     "home/.config/gitui/key_bindings.ron": 511,
     "home/.config/gitui/theme.ron": 511,

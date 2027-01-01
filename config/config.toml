@@ -26,6 +26,7 @@ zls = "latest"
 "~/.config/helix" = { mode = "track" }
 "~/.config/mango" = { mode = "track" }
 "~/.config/mangobar" = { mode = "track" }
+"~/.config/matugen" = { mode = "track" }
 "~/.config/mimeapps.list" = { mode = "track" }
 "~/.config/mise/config.toml" = { mode = "track" }
 "~/.config/nushell" = { mode = "track" }

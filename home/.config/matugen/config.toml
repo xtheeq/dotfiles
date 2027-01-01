@@ -1,0 +1,96 @@
+# Matugen configuration - single source of truth for desktop colors.
+# Regenerate with: matugen image <wallpaper> -m dark
+# (wallpaper-fuzzel does this automatically when you pick a wallpaper)
+
+[config]
+# Pick the most saturated extracted color (no interactive prompt).
+# Other options: darkness, lightness, less-saturation, value, closest-to-fallback
+prefer = "saturation"
+# Alternative: source_color_index = 0  # most dominant color
+
+[config.wallpaper]
+# We keep wbg + wallpaper-fuzzel in charge of setting wallpapers.
+command = "wbg"
+set = false
+
+# ---------------------------------------------------------------- terminals
+
+[templates.foot]
+input_path = "~/.config/matugen/templates/foot-colors.ini"
+output_path = "~/.config/foot/themes/matugen"
+
+[templates.ghostty]
+input_path = "~/.config/matugen/templates/ghostty-theme"
+output_path = "~/.config/ghostty/themes/matugen"
+
+# ---------------------------------------------------------------- editors / shells
+
+[templates.helix]
+input_path = "~/.config/matugen/templates/helix.toml"
+output_path = "~/.config/helix/themes/matugen.toml"
+
+[templates.nushell]
+input_path = "~/.config/matugen/templates/nushell-theme.nu"
+output_path = "~/.config/nushell/theme.nu"
+
+[templates.starship]
+input_path = "~/.config/matugen/templates/starship.toml"
+output_path = "~/.config/starship.toml"
+
+[templates.gitui]
+input_path = "~/.config/matugen/templates/gitui-theme.ron"
+output_path = "~/.config/gitui/theme.ron"
+
+# ---------------------------------------------------------------- compositor / bars / launchers
+
+[templates.mango]
+input_path = "~/.config/matugen/templates/mango-theme.conf"
+output_path = "~/.config/mango/theme.conf"
+
+[templates.mangobar]
+input_path = "~/.config/matugen/templates/mangobar-style.css"
+output_path = "~/.config/mangobar/style.css"
+
+[templates.fuzzel]
+input_path = "~/.config/matugen/templates/fuzzel-colors.ini"
+output_path = "~/.config/fuzzel/colors.ini"
+
+[templates.wob]
+input_path = "~/.config/matugen/templates/wob-config"
+output_path = "~/.config/wob/wob.ini"
+
+# ---------------------------------------------------------------- multiplexers
+
+[templates.tmux]
+input_path = "~/.config/matugen/templates/tmux-theme.conf"
+output_path = "~/.config/tmux/themes/matugen.conf"
+post_hook = "tmux source-file ~/.config/tmux/tmux.conf 2>/dev/null || true"
+
+[templates.zellij]
+input_path = "~/.config/matugen/templates/zellij-theme.kdl"
+output_path = "~/.config/zellij/themes/matugen.kdl"
+
+# ---------------------------------------------------------------- desktop / GTK / notifications
+
+[templates.gtk3]
+input_path = "~/.config/matugen/templates/gtk3.css"
+output_path = "~/.config/gtk-3.0/gtk.css"
+
+[templates.gtk4]
+input_path = "~/.config/matugen/templates/gtk4.css"
+output_path = "~/.config/gtk-4.0/gtk.css"
+
+[templates.dunst]
+input_path = "~/.config/matugen/templates/dunstrc"
+output_path = "~/.config/dunst/dunstrc"
+post_hook = "dunstctl reload 2>/dev/null || true"
+
+# ---------------------------------------------------------------- lock screen / misc
+
+[templates.swaylock]
+input_path = "~/.config/matugen/templates/swaylock-config"
+output_path = "~/.config/swaylock/config"
+
+[templates.elio]
+input_path = "~/.config/matugen/templates/elio-theme.toml"
+output_path = "~/.config/elio/theme.toml"
