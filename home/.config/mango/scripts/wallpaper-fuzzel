@@ -14,12 +14,20 @@ set_wall() {
 	fi
 }
 
+apply_theme() {
+	path="$1"
+	[ -f "$path" ] || return 0
+	command -v matugen >/dev/null 2>&1 || return 0
+	matugen image "$path" -m dark -q >/dev/null 2>&1 || true
+}
+
 apply() {
 	path="$1"
 	[ -f "$path" ] || exit 1
 	mkdir -p "$(dirname "$STATE")"
 	printf '%s\n' "$path" >"$STATE"
 	set_wall "$path"
+	apply_theme "$path"
 }
 
 case "${1:-}" in
@@ -29,7 +37,10 @@ case "${1:-}" in
 	elif [ -d "$WALL_DIR" ]; then
 		path=$(find "$WALL_DIR" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.jxl' -o -iname '*.svg' \) -print | sort | head -n1)
 	fi
-	[ -n "${path:-}" ] && set_wall "$path"
+	if [ -n "${path:-}" ]; then
+		set_wall "$path"
+		apply_theme "$path"
+	fi
 	exit 0
 	;;
 esac
