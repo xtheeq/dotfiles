@@ -3,7 +3,7 @@
     font-family: "JetBrains Mono", "Symbols Nerd Font";
     font-size: 12px;
     font-weight: 500;
-    color: #f1dedc;
+    color: #f1dedd;
     background: none;
     padding: 0 4px;
     margin: 0;
@@ -19,16 +19,16 @@
 
 #tags {
     padding: 0 6px;
-    color: #d8c2be;
+    color: #d8c2c0;
 }
 
 #tags.active {
-    background-color: #ffb4a9;
-    color: #561e18;
+    background-color: #ffb3ae;
+    color: #571d1c;
 }
 
 #tags.occupied {
-    color: #f1dedc;
+    color: #f1dedd;
 }
 
 #tags.urgent {
