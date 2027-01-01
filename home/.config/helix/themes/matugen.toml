@@ -2,127 +2,127 @@
 
 # --- Syntax Elements ---
 
-"attribute" = "#ffb3ae"
-"type" = "#e7bdba"
-"type.enum.variant" = "#e7bdba"
-"constructor" = "#ffdad7"
+"attribute" = "#ffb4a9"
+"type" = "#e7bdb7"
+"type.enum.variant" = "#e7bdb7"
+"constructor" = "#ffdad5"
 
-"constant" = "#e2c28c"
-"constant.character" = "#e2c28c"
-"constant.character.escape" = "#594319"
+"constant" = "#dfc38c"
+"constant.character" = "#dfc38c"
+"constant.character.escape" = "#574419"
 
-"string" = "#ffb3ae"
-"string.regexp" = "#594319"
-"string.special" = "#ffdad7"
+"string" = "#ffb4a9"
+"string.regexp" = "#574419"
+"string.special" = "#ffdad5"
 "string.special.symbol" = "#ffb4ab"
 
-"comment" = { fg = "#d8c2c0", modifiers = ["italic"] }
+"comment" = { fg = "#d8c2be", modifiers = ["italic"] }
 
-"variable" = "#f1dedd"
+"variable" = "#f1dedc"
 "variable.parameter" = { fg = "#93000a", modifiers = ["italic"] }
 "variable.builtin" = "#ffb4ab"
-"variable.other.member" = "#ffb3ae"
+"variable.other.member" = "#ffb4a9"
 
-"label" = "#ffdad7"
+"label" = "#ffdad5"
 
-"punctuation" = "#d8c2c0"
-"punctuation.special" = "#e7bdba"
+"punctuation" = "#d8c2be"
+"punctuation.special" = "#e7bdb7"
 
-"keyword" = "#ffb3ae"
-"keyword.control.conditional" = { fg = "#ffb3ae", modifiers = ["italic"] }
+"keyword" = "#ffb4a9"
+"keyword.control.conditional" = { fg = "#ffb4a9", modifiers = ["italic"] }
 
-"operator" = "#e7bdba"
+"operator" = "#e7bdb7"
 
-"function" = "#ffb3ae"
-"function.macro" = "#733331"
+"function" = "#ffb4a9"
+"function.macro" = "#73342c"
 
-"tag" = "#ffb3ae"
-"namespace" = { fg = "#e7bdba", modifiers = ["italic"] }
+"tag" = "#ffb4a9"
+"namespace" = { fg = "#e7bdb7", modifiers = ["italic"] }
 
-"special" = "#ffb3ae"
+"special" = "#ffb4a9"
 
 # --- Markup ---
 
 "markup.heading.1" = "#ffb4ab"
-"markup.heading.2" = "#ffb3ae"
-"markup.heading.3" = "#e7bdba"
-"markup.heading.4" = "#e2c28c"
-"markup.heading.5" = "#ffdad7"
-"markup.heading.6" = "#733331"
+"markup.heading.2" = "#ffb4a9"
+"markup.heading.3" = "#e7bdb7"
+"markup.heading.4" = "#dfc38c"
+"markup.heading.5" = "#ffdad5"
+"markup.heading.6" = "#73342c"
 
-"markup.list" = "#e7bdba"
-"markup.list.unchecked" = "#d8c2c0"
-"markup.list.checked" = "#ffdad7"
+"markup.list" = "#e7bdb7"
+"markup.list.unchecked" = "#d8c2be"
+"markup.list.checked" = "#ffdad5"
 
-"markup.bold" = { fg = "#ffb3ae", modifiers = ["bold"] }
-"markup.italic" = { fg = "#e7bdba", modifiers = ["italic"] }
+"markup.bold" = { fg = "#ffb4a9", modifiers = ["bold"] }
+"markup.italic" = { fg = "#e7bdb7", modifiers = ["italic"] }
 
-"markup.link.url" = { fg = "#ffb3ae", modifiers = ["italic", "underlined"] }
-"markup.link.text" = "#ffdad7"
-"markup.link.label" = "#e2c28c"
-"markup.raw" = "#ffdea7"
-"markup.quote" = "#594319"
+"markup.link.url" = { fg = "#ffb4a9", modifiers = ["italic", "underlined"] }
+"markup.link.text" = "#ffdad5"
+"markup.link.label" = "#dfc38c"
+"markup.raw" = "#fcdfa6"
+"markup.quote" = "#574419"
 
 # --- Diff ---
 
-"diff.plus" = "#e2c28c"
+"diff.plus" = "#dfc38c"
 "diff.minus" = "#ffb4ab"
-"diff.delta" = "#ffb3ae"
+"diff.delta" = "#ffb4a9"
 
 # --- UI Elements ---
 
-"ui.background" = { fg = "#f1dedd", bg = "none" }
+"ui.background" = { fg = "#f1dedc", bg = "none" }
 
-"ui.linenr" = { fg = "#d8c2c0" }
-"ui.linenr.selected" = { fg = "#ffdad7" }
+"ui.linenr" = { fg = "#d8c2be" }
+"ui.linenr.selected" = { fg = "#ffdad5" }
 
-"ui.statusline" = { fg = "#ffdad7", bg = "none" }
-"ui.statusline.inactive" = { fg = "#d8c2c0", bg = "none" }
-"ui.statusline.normal" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
-"ui.statusline.insert" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
-"ui.statusline.select" = { fg = "#1a1111", bg = "none", modifiers = ["bold"] }
+"ui.statusline" = { fg = "#ffdad5", bg = "none" }
+"ui.statusline.inactive" = { fg = "#d8c2be", bg = "none" }
+"ui.statusline.normal" = { fg = "#1a1110", bg = "none", modifiers = ["bold"] }
+"ui.statusline.insert" = { fg = "#1a1110", bg = "none", modifiers = ["bold"] }
+"ui.statusline.select" = { fg = "#1a1110", bg = "none", modifiers = ["bold"] }
 
-"ui.popup" = { fg = "#f1dedd", bg = "none" }
-"ui.window" = { fg = "#d8c2c0" }
-"ui.help" = { fg = "#d8c2c0", bg = "none" }
+"ui.popup" = { fg = "#f1dedc", bg = "none" }
+"ui.window" = { fg = "#d8c2be" }
+"ui.help" = { fg = "#d8c2be", bg = "none" }
 
-"ui.bufferline" = { fg = "#d8c2c0", bg = "none" }
-"ui.bufferline.active" = { fg = "#571d1c", bg = "#ffb3ae", underline = { color = "#ffb3ae", style = "line" } }
+"ui.bufferline" = { fg = "#d8c2be", bg = "none" }
+"ui.bufferline.active" = { fg = "#561e18", bg = "#ffb4a9", underline = { color = "#ffb4a9", style = "line" } }
 "ui.bufferline.background" = { bg = "none" }
 
-"ui.text" = "#f1dedd"
-"ui.text.focus" = { fg = "#ffb3ae", bg = "none", modifiers = ["bold"] }
-"ui.text.inactive" = { fg = "#d8c2c0" }
-"ui.text.directory" = { fg = "#ffb3ae" }
+"ui.text" = "#f1dedc"
+"ui.text.focus" = { fg = "#ffb4a9", bg = "none", modifiers = ["bold"] }
+"ui.text.inactive" = { fg = "#d8c2be" }
+"ui.text.directory" = { fg = "#ffb4a9" }
 
-"ui.virtual" = "#d8c2c0"
+"ui.virtual" = "#d8c2be"
 "ui.virtual.ruler" = { bg = "none" }
-"ui.virtual.indent-guide" = "#231919"
-"ui.virtual.inlay-hint" = { fg = "#d8c2c0", bg = "none" }
-"ui.virtual.jump-label" = { fg = "#733331", modifiers = ["bold"] }
+"ui.virtual.indent-guide" = "#231918"
+"ui.virtual.inlay-hint" = { fg = "#d8c2be", bg = "none" }
+"ui.virtual.jump-label" = { fg = "#73342c", modifiers = ["bold"] }
 
-"ui.selection" = { bg = "#534342" }
+"ui.selection" = { bg = "#534341" }
 
-"ui.cursor" = { fg = "#1a1111", bg = "#ffdad7" }
-"ui.cursor.primary" = { fg = "#1a1111", bg = "#ffdad7" }
-"ui.cursor.match" = { fg = "#ffdad7", modifiers = ["bold"] }
+"ui.cursor" = { fg = "#1a1110", bg = "#ffdad5" }
+"ui.cursor.primary" = { fg = "#1a1110", bg = "#ffdad5" }
+"ui.cursor.match" = { fg = "#ffdad5", modifiers = ["bold"] }
 
-"ui.highlight" = { bg = "#5d3f3d", modifiers = ["bold"] }
+"ui.highlight" = { bg = "#5d3f3b", modifiers = ["bold"] }
 
-"ui.menu" = { fg = "#f1dedd", bg = "none" }
-"ui.menu.selected" = { fg = "#ffb3ae", bg = "none", modifiers = ["bold"] }
+"ui.menu" = { fg = "#f1dedc", bg = "none" }
+"ui.menu.selected" = { fg = "#ffb4a9", bg = "none", modifiers = ["bold"] }
 
 # --- Diagnostics ---
 
 "diagnostic.error" = { fg = "#ffb4ab", underline = { color = "#ffb4ab", style = "curl" } }
-"diagnostic.warning" = { fg = "#e7bdba", underline = { color = "#e7bdba", style = "curl" } }
-"diagnostic.info" = { fg = "#e2c28c", underline = { color = "#e2c28c", style = "curl" } }
-"diagnostic.hint" = { fg = "#594319", underline = { color = "#594319", style = "curl" } }
+"diagnostic.warning" = { fg = "#e7bdb7", underline = { color = "#e7bdb7", style = "curl" } }
+"diagnostic.info" = { fg = "#dfc38c", underline = { color = "#dfc38c", style = "curl" } }
+"diagnostic.hint" = { fg = "#574419", underline = { color = "#574419", style = "curl" } }
 "diagnostic.unnecessary" = { modifiers = ["dim"] }
 
 # --- Fallbacks (non-template usage) ---
 
 error = "#ffb4ab"
-warning = "#e2c28c"
-info = "#ffb3ae"
-hint = "#e7bdba"
+warning = "#dfc38c"
+info = "#ffb4a9"
+hint = "#e7bdb7"
